@@ -13,9 +13,9 @@ and anything that sends, spends or changes access waits for **one tap from you**
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 [![Good first issues](https://img.shields.io/github/issues/50agents/50agents/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/50agents/50agents/labels/good%20first%20issue)
 
-[**Quick start**](#-run-it-in-5-minutes) · [**Features**](#-whats-inside) · [**Playbooks**](#-ready-made-playbooks) · [**Contribute**](#-contribute) · [**Discussions**](https://github.com/50agents/50agents/discussions)
+[**Website**](https://50agents.com) · [**Quick start**](#-run-it-in-5-minutes) · [**Features**](#-whats-inside) · [**Playbooks**](#-ready-made-playbooks) · [**Contribute**](#-contribute) · [**Discussions**](https://github.com/50agents/50agents/discussions)
 
-<!-- Demo GIF goes here before launch: Captain builds a sales follow-up agent from one message. -->
+<img src="docs/media/demo.gif" alt="Captain builds a sales follow-up agent from one message" width="860" />
 
 </div>
 
@@ -28,6 +28,32 @@ You:      "When a new lead comes into HubSpot, look them up and draft a reply in
 Captain:  Here's the plan: an AI agent that watches HubSpot, researches the company on the web,
           and drafts the email. Sending waits for your tap.  [Approve]  [Change]
 ```
+
+## 🔓 What's open, and what runs on viaSocket
+
+50agents is open source, but it is **not standalone**: it needs a [viaSocket](https://viasocket.com) account (free plan: 100K tasks a month) to do any real work. Here is the split, so there are no surprises:
+
+| Open source, runs on your server (this repo, Apache-2.0) | Runs on viaSocket, under your own account |
+|---|---|
+| The whole app: Captain's chat, screens, Needs you, autonomy rules, Care, Activity, Usage, App builder | The AI models Captain and your agents talk to (with tool calling, web search, a browser) |
+| Sign-in, teams and roles, workspaces | The 2,300+ app integrations and your connected accounts (OAuth tokens live there) |
+| Your data: SQLite files in one folder on your server | Running automations and app actions, and the agents' memory |
+| Every approval decision and limit: nothing sends, spends or grants access without your rule or your tap | |
+
+So "self-host" means you host the app and its data; the AI and app connections are viaSocket's service, billed (past the free plan) to your viaSocket account. viaSocket is a hosted service, not part of this repo, and swapping it for another backend is not supported today.
+
+## 📸 Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/home.png" alt="Home: Captain, Needs you and your crew" /></td>
+<td width="50%"><img src="docs/media/captain-plan.png" alt="Captain proposes a plan to approve" /></td>
+</tr>
+<tr>
+<td><img src="docs/media/needs-you.png" alt="Needs you: one tap to approve a send" /></td>
+<td><img src="docs/media/agents.png" alt="Your agents and what they did" /></td>
+</tr>
+</table>
 
 ## ✨ What's inside
 
@@ -175,8 +201,10 @@ Keep the secret to yourself: it stays in `.env`, which git ignores. (Prefer a sh
 Add `OWNER_EMAIL` and `OWNER_PASSWORD` (10+ characters) to `.env`, then:
 
 ```bash
-docker compose up -d
+docker compose up -d               # pulls the ready-made image from ghcr.io/50agents/50agents
 ```
+
+Or skip the clone: put the keys above in a `.env` file, then `docker run -d -p 5300:5300 --env-file .env -v 50agents-data:/data ghcr.io/50agents/50agents:latest`. To build the image from your own checkout instead, use `docker compose up -d --build`.
 
 Open http://localhost:5300 and sign in. Add your team on Settings › Team.
 
@@ -202,7 +230,7 @@ AI agents' tools need a public address that viaSocket can call back. Put 50agent
 | Setup | Your server, your viaSocket keys | None: sign up and start |
 | Sign-in | Email and password, or your own 36Blocks block | Built in, a workspace per business |
 | Data | Stays on your server (SQLite in one folder) | Hosted for you |
-| Updates and support | `git pull`, community | Automatic, from the team |
+| Updates and support | `docker compose pull`, or `git pull`; community | Automatic, from the team |
 
 ## 🏗️ How it's built
 
@@ -245,6 +273,8 @@ npm run typecheck && npm test && npx -y viasocket-apps check src    # all three 
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for the rest. Security problems: please report them privately ([SECURITY.md](SECURITY.md)).
 
+<!-- Contributor and star-history charts: turn these back on once there is something to show.
+
 ### 🏆 Top contributors
 
 <a href="https://github.com/50agents/50agents/graphs/contributors">
@@ -259,6 +289,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for the rest. Security problems: please 
     <img alt="Star history of 50agents" src="https://api.star-history.com/svg?repos=50agents/50agents&type=Date" />
   </picture>
 </a>
+
+-->
 
 If 50agents saves you a few hours, a ⭐ helps others find it.
 
