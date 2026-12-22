@@ -1,0 +1,9 @@
+50agents
+Copyright 2026 The 50agents Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It is built on the viaSocket SDK (viasocket-apps, MIT) and other open-source
+packages listed in package.json, each under its own license.
+
+"50agents" and "viaSocket" are trademarks of their owners and are not licensed
+by the Apache License; see TRADEMARK.md.

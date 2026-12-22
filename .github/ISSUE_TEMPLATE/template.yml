@@ -1,0 +1,31 @@
+name: New template
+description: Propose a ready-made agent or app
+labels: [template]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: Invoice chaser
+    validations:
+      required: true
+  - type: textarea
+    id: does
+    attributes:
+      label: What it does for a business
+    validations:
+      required: true
+  - type: input
+    id: apps
+    attributes:
+      label: Apps it uses
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [AI agent, Automation, Browser agent, App]
+  - type: textarea
+    id: asks
+    attributes:
+      label: What it asks before doing
+      description: Anything that sends, spends or changes access must wait for a tap in Needs you.

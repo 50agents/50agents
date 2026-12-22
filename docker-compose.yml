@@ -1,0 +1,24 @@
+# Run 50agents on your own server: copy .env.example to .env, fill in the viaSocket keys, OWNER_EMAIL and
+# OWNER_PASSWORD, then `docker compose up -d` and open http://localhost:5300 (or your PUBLIC_URL).
+services:
+  50agents:
+    build: .
+    image: 50agents:local
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5300}:5300"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "5300"
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+      AUTH_MODE: ${AUTH_MODE:-password}
+      # viaSocket calls your agents' tools at this address: it must be reachable from the internet (https in production).
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5300}
+    volumes:
+      - 50agents-data:/data
+
+volumes:
+  50agents-data:

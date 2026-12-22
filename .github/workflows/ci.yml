@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch: # lets a downstream copy's sync job start CI on its sync branch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests (stand-in keys, never real ones)
+        run: npm test
+      - name: viaSocket check
+        run: npx -y viasocket-apps check src
+      - name: Build
+        run: npm run build
+      - name: Notes and map are current
+        run: |
+          node scripts/codemap.mjs > /dev/null
+          git diff --exit-code -- CODEMAP.md || (echo "CODEMAP.md is out of date: run npm run codemap and commit it" && exit 1)
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t 50agents:ci .
+      - name: Start it and wait for health
+        run: |
+          docker run -d --name app -p 5300:5300 -e OWNER_EMAIL=ci@example.test -e OWNER_PASSWORD="ci-$(openssl rand -hex 12)" 50agents:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:5300/api/health && exit 0; sleep 2; done
+          docker logs app; exit 1

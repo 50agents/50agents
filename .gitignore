@@ -1,0 +1,14 @@
+node_modules
+dist
+.env
+.env.*
+data
+*.db
+*.db-*
+.DS_Store
+.embarko-apps.json
+!.env.example
+bench-results
+evals/*/results
+*.local.ts
+*.local.mts

@@ -1,0 +1,18 @@
+#!/bin/sh
+# The harness on every commit:
+# 1. CODEMAP.md is regenerated, every feature's CLAUDE.md has its sections, no screen imports server code.
+# 2. A commit that changes a feature's code (or the widget kit) also updates that folder's CLAUDE.md.
+#    When nothing its notes say has changed: DOCS_OK=1 git commit ...
+node scripts/codemap.mjs >/dev/null || exit 1
+git add CODEMAP.md
+[ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] && exit 0
+[ "$DOCS_OK" = 1 ] && exit 0
+staged=$(git diff --cached --name-only --diff-filter=ACMRD)
+for d in $(echo "$staged" | sed -n 's#^\(src/features/[^/]*\)/.*#\1#p; s#^\(src/widgets\)/.*#\1#p' | sort -u); do
+  echo "$staged" | grep -qx "$d/CLAUDE.md" && continue
+  echo "$staged" | grep "^$d/" | grep -qv '\.test\.ts$' || continue
+  echo "Harness: update $d/CLAUDE.md in this commit (what changed, why, what is untested)."
+  echo "If nothing it says has changed: DOCS_OK=1 git commit ..."
+  exit 1
+done
+exit 0

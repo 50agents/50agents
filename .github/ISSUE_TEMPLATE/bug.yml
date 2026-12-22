@@ -1,0 +1,31 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open ...\n2. Ask Captain ...\n3. ..."
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+  - type: dropdown
+    id: run
+    attributes:
+      label: How you run it
+      options: [Docker, npm run dev, Node on a server, Other]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or /api/health output
+      description: Remove any keys, emails or personal data first.
+      render: text

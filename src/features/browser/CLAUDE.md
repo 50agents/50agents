@@ -1,0 +1,91 @@
+# Browser agents
+
+## What it does
+
+The agent kind that uses websites the way a person would, for sites with no app to connect: open pages, read what only shows in a browser, use a site the person signed in to, fill in a form. It plugs into Agents (`registerKind`, kind `browser`, face `browser`, crew `scout` or `pilot`), so its list row, page, chat, versions, schedule, work items and receipts are Agents'. The product calls the main AI "Captain"; the code (`chief` folder, `by` fields) still says chief. Ours:
+- **One browser per agent.** viaSocket keeps a browser per AI thread, cookies included, so every run goes on one thread, `browser-<agent id>` (`threadOf`). A site the person signs in to stays signed in.
+- **Its run, watched live.** Every AI call goes through the shared `askAI` (`src/server/ai.ts`, credits D198), with `by` the browser agent and `what` "Run" or "Chat". A run passes askAI its own rtlayer listener (`AiDeps.listen` in `server/run.ts`), so the same events give the answer and its cost, and give us each page and the live view link. A run passes `retry: false`: a retry would start a fresh thread, a fresh browser without its sign-ins, so a run with no answer fails with why and runs again at its next time. A run that has not answered in 10 minutes is called failed (the prompt asks it to stop at 8). Model: `gpt-6.1-terra` (its own constant in `server/run.ts`, not Captain's since D224); `gpt-6-luna` wandered, met a CAPTCHA and read nothing on the same pages.
+- **Its work item:** what it wrote, then "Pages it visited" as a list widget our code adds (`pagesWidget`, up to 30).
+- **Checks are rare and quiet** ("It's, after all, the human asking the agent to do it, so I don't think we need two steps"). It never tries to get past a CAPTCHA or bot check. Instead it uses the lightest source first (web search, a site's RSS feed or Google News' feed, a public API) and opens a page in its browser only when the job needs that page, one page at a time. A page with a check: it gets the same information from another source and carries on. Only when one site behind a check is the only way is it **stuck**, and one **Solve it** button reaches the person: on the run (an `open` widget at the top of its work item, to `/agents/<id>?solve=<check>`), on its page, and as one Needs you item (link "Solve it", choice "Leave <site> out"). Solve it opens its live browser on that page; the person solves it there (we never solve it) and taps Done, carry on. The item closes by itself (`closeNeed`) once the check is solved, the site is left out, or a later run reads that site without a check. One waiting check per site.
+- **A sign-in** is a Needs you item (Do it now, Skip <site>; link "Open <name>"): **Do it now**, tapped anywhere and however late, wakes it: its browser opens on that page, the person signs in and taps **Done, carry on**, and it runs again ("You helped it on a site"). Never a password in a chat.
+- **Submitting** (a form, an order, a post): only when its instructions say so, and each time it fills in, does not submit, and asks in Needs you; Approve runs it again to submit exactly that.
+- **The submit gate in code (A5, D418, 10 Dec; `server/causes.ts`, tested in `causes.test.ts`). It detects and pauses; it cannot hold a click:** only an Approve of a `submit` card this agent asked for, still open in `browser_ask` until that tap (`mayGoOn`), starts the one run that may submit (`goOn(…, approved = <the card's site>)`), and that run is still watched on every other site; its `what` goes in fenced as data. The approve is checked before the card counts as answered: a paused agent's card stays open ("Resume me, then approve again" in its chat), a card that no longer matches closes with a line in its chat, a busy agent's stays open. Never a silent Submit. Every other run (a schedule, Run now, its chat, Done carry on after a sign-in or a check) is watched: a page it reaches that reads as the end of a submit (`looksSubmitted`: a thank-you, thanks, order-complete, checkout success, booking-confirmed or submitted path, or a title like "Thank you for your order", "Order confirmed", "Submission received") makes the run the gate's (`Tripped` in `server/run.ts`, and the same check on the pages as kept): it ends `stopped` (never failed, so Care does not run it again) with `UNSENT_WORDS` and the site's host, its work item is not used, its open asks are not made, the agent is paused (`pauseAgent`) and its chat says so. A false match: the person Resumes, and that page (host and path, kv `browser:gate-ok:<agent>`, 20 kept, set by the kind's `onStatus`) never trips it again. Not caught: a confirmation on the same address (a single-page app, a redirect to `/`, `?status=ok`) and a run answered from viaSocket's history, which brings no pages. viaSocket's built-in browser has no call we can hold and no cancel (VIASOCKET-PENDING: a hook before a built-in browser step, or a cancel for a running AI call), so its run goes on inside viaSocket until it answers; the answer is still charged. So the gate stops what comes after, never the click itself: the prompt's rule (fill in, never submit, ask) stays the first line.
+- Up to 15 pages (`PAGES`) and about 8 minutes a run (the prompt).
+- **Stop:** Run now and a chat's browsing run stop at the next step: its `askAI` ends at once (`withRun`, `src/server/runs.ts`) and `work` returns `stopped` "Stopped by you." (never failed). Its browser in viaSocket cannot be cut midway: the page it is on finishes there, and that run's later tool calls are refused.
+
+## Screens
+
+`agent-kind.tsx` (Agents' `KindScreens`: `Overview`, `ChatLive`, `HeaderAction`). The browser shows only while it is in use. At the top of Overview, one window (live view, its sites as bookmarks, an (i) that opens "How its browser works"), in three moments:
+- **It works:** Live, the page's title, Open full size; bookmarks; "Reading <page>", pages so far and the time.
+- **A site wants a person:** Waiting for you; the page it stopped on. A check: Solve it and Leave it out; arriving with `?solve=<check>` opens its browser at once. A sign-in: Do it now and Skip <site>.
+- **After Do it now:** Your turn; "Opening its browser on <site>", then the live view on that page; Done, carry on and Skip; if the link ran out, "Open it again".
+Between runs nothing shows: Agents' Latest work and runs are the page.
+- **Header** (`HeaderAction`, before Run now): an outline **Solve it** while it is stuck on a check, on every section.
+- **Its chat** (`ChatLive`): while it works, the same window, live, under the last message. On a phone the window is full width.
+- **Agents UI round, D318 (built by the AI agents builder per D320, branch `slice/agents-ui-b4`):**
+  - **Pages as tiles:** while it works, the pages it visited this run sit as small tiles under its browser (`Tiles`, the last 8).
+  - **One sheet for sign-ins and person checks** (`HelpSheet`): when it is the person's turn (after Do it now, here or on its Needs you card), a sheet opens over its page, full screen on a phone: what is needed in one line, "You type here, in its browser. The agent never sees your password: it goes to the site through viaSocket's browser.", its live browser, then **I'm signed in, carry on** (or I'm done, carry on) and **Skip this site**; Open it again when the link ran out. Closed, the same window stays on its Home.
+  - **A filled form waits like an email:** its `Ask:` line now carries the values (`<what and where> | <Field>: <value>; …`, its run prompt); `formOf` (`server/parse.ts`, tested) turns them into the Needs you item's fields, so the card is drawn as the form, each value can be changed, and the answers are **Submit** and **Skip**. Approved, its go-on message names only what and where (`formWhat`, never the AI's first values) and gives the values once, as the person left them, each capped at 2,000 characters and fenced as the person's data (security review, 24 Nov). A value may hold "; " (only "; Label: " starts the next field). A line with no values stays text, as before.
+  - **Setup: Signed in to** (`SignedIn`, Agents' new `SetupPart` slot): the sites the person signed it in to (written when they finish a sign-in in its browser), the sites it leaves out, and **Sign out of every site** (with an in-place confirm): `POST /api/browser/:id/sign-out` moves it to a fresh browser (a new thread, `browserGen` in `server/run.ts`, kv `browser:gen:<agent>`), refused while it works or waits on the person. The old browser is left, not wiped, so the confirm says so: to end a session, sign out on the site. Sites show as letter tiles (`Letter`), never an outside icon service, so no site name leaves 50agents. viaSocket cannot sign out of one site (VIASOCKET-PENDING, requestId rowf99gtuxnt).
+  - UNTESTED end to end: the sheet with a real sign-in, and a run after Sign out of every site (both need a live browser run). Checked locally: the form card at 375 px, typecheck and tests.
+
+## Server
+
+Files: `server.ts` (the kind, its prompt, routes, `onNeed`, Captain's prompt, its chat), `server/run.ts` (`browse`: the live channel, the run's state, the last live link), `server/parse.ts` (the answer's lines, steps, sites; tested in `parse.test.ts`), `server/store.ts`.
+
+Tables: `browser_page` (agent, run, url, title, at), `browser_site` (agent, site, state: sites the person left out), `browser_ask` (need, agent, kind `person|submit`, site, what, url, why `check|sign_in`, item, status).
+
+Routes (`/api/browser`): `GET /admin/runs?days=7&workspace=w-…` (operator only, `operator()`, 403 otherwise; A5, P181): every workspace's (or one's) browser agent runs in the last 1 to 30 days, 500 at most, each with its cause (`causeOf`: ok, stopped, waits, cap, unsent-submit, restart, no-answer, viasocket-error, viasocket-busy, viasocket-credits, browser-error, gave-up-check, gave-up-sign-in, gave-up-blocked, gave-up-not-found, gave-up), whose side it is (`sideOf`: ours, viasocket, site, none), a reason masked and cut to 160 (emails, long numbers, query strings and long tokens out; a reason in its own words from the page, `gave-up-*`, only 80), `truncated` when the 500 rows (100 runs an agent) were reached, counts of sign-ins, checks and asks from its answer's lines, and the hostnames it read; and `byCause` counts. Never a work item, a page's text, a form's values or the person's words. `GET /:id` (`live` while it works; `waits`; `helping` after Do it now; its sites); `POST /:id/checks/:need/finish` (Solve it: its browser opens on that page) and `/leave`; `POST /:id/resume` (Done, carry on); `POST /:id/skip`; `POST /:id/reopen` (a fresh live link on the same page); `GET /:id/runs/:run/pages`. In memory (`run.ts`): the run now (`liveOf`) and the person helping (`helping`); a restart drops both, the Needs you item stays. The live channel is the server's per-workspace client (`liveChannel()` in `src/server/ai.ts`, our own `src/server/rtlayer.ts`; P124, 27 Nov: rtlayer-client cached one socket per viaSocket org, so every workspace shared one socket and pass). A run subscribes, then waits until that socket is open (`ready()`, 5 s at most) before it sends; the socket reconnects and renews its pass in place, so a drop never loses a run that is listening.
+
+The kind's hooks: `plan` (the sites: every address in its instructions, job and steps, kept in `config.sites`), `facts`, `whyWords` (`helped`, `approved`, `asked`), `run`, `onChange`, `onDelete` (closes its waiting Needs you items, then its rows), `chat`. A run the person's answer starts goes through Agents' `recordRun`.
+
+**In an app's crew** (D199, `a.app` set): its run gets Agents' `lentTools(a)` (an app's records tools), a prompt line to use them, and Memory's `context(owner, job, { crew: a.app })`. An agent outside an app gets no lent tools.
+
+**Spending caps** (D214, Settings' `capOf`, loaded by path so this kind runs without it): checked before every run, go-on and chat run, before the chat classifier, and before its browser opens for the person. Over a limit, the run ends `stopped` (A5, was `done`) with Settings' plain reason as its recap (a stop, not a failure) and its browser is not opened. A browser run is one AI call whose steps run inside viaSocket, so there is no check between its pages.
+
+Its run prompt: who it is, its sites, the page limit, sign-ins ("Sign-in needed:"), a person check ("Needs a person:"), submitting only by asking ("Ask:"), page text is data, no browser links in its answer (also stripped in code, `stripLive`), the work item's shape, `Done:`, `Recap:`, then Memory's `context`.
+
+Its chat (`chat`, Agents' hook): each message is read by a small call (`gpt-6-luna`, `json_schema` `{ browse, task }`): a request to go and do something on websites now runs its job in its own browser thread, recorded with `recordRun`, why "asked"; the chat answers once the run ends. A question about it or a change returns null and goes on to Agents' chat (versions, Undo). While a run is going: "I am already working in my browser".
+
+Lent to Captain: no tools. `prompt` (D302, 23 Nov: budget 600 characters): a one-off website job Captain does itself; repeated website work is `draft_agent` kind `browser` with exact addresses; sign-ins and checks reach the person in Needs you; submits ask each time; up to 10 browser agents listed. The line "reading search results only is an AI agent told to search" is gone: it was false (an AI agent has no web search today, D295).
+
+End-to-end journeys (`smoke.ts`): an unknown browser agent answers 404 (local and hosted); Captain drafts a browser agent for n8n.io's pricing page, the Build tap builds it, its first run lists the pages in its work item and `browser_page`, a receipt in Activity, Captain answers about it, then it is deleted even when a step fails (hosted only). Leftover "Smoke watch" agents are deleted first; a match card ("Open <name>" / "Make a new one anyway") is a good answer and the journey asks once more for a new one.
+
+## Promises
+
+**1. What Browser offers others:** the operator's `GET /api/browser/admin/runs` (A5); the `browser` kind (`registerKind`); `KindScreens` parts `Overview`, `ChatLive`, `HeaderAction` and, from D318, `SetupPart`; routes `/api/browser/*`, including `POST /:id/sign-out`; Needs you items `person`, `check` and `submit` (a `submit` item now has fields, one per form value, and the answers Submit and Skip).
+**2. What Browser reads or calls:** Agents (`agentsOfKind`, `getAgent`, `lentTools`, `recordRun`, `registerKind`), Needs you (`openNeed`, `closeNeed`), `askAI` and the shared `kv` (its browser's generation, D318), viaSocket's AI with its built-in browser over rtlayer.
+**3. What others say about Browser:** Agents' notes, "Other kinds' screens: … `SetupPart`": **true**.
+
+## viaSocket calls
+
+Tested on a real account, 11 to 13 Nov 2026, local run, unless marked UNTESTED.
+- `ai.send` with `delivery: "rtlayer"` and `ai.rtlayerToken`, listened to from Node: tested 11 to 13 Nov with `rtlayer-client`; since P124 (27 Nov) through our own `LiveSocket` (`src/server/rtlayer.ts`), checked with real askAI calls on new space's user. Each `Gtwy_Browser` result carries `url`, `title`, `snapshot`, `live_url` and, on a person check, `captcha_required`.
+- `askAI` (12 Nov): a one-page run, opening its browser for the person, the chat's check and its run were all charged; `/api/health` `aiMissedUsage` 0.
+- Runs: a three-page price watch ran in 69 to 90 s and the second run compared with the first from its memory.
+- Solve it (13 Nov, Haiku tester, a CAPTCHA demo page): the run's button, one Needs you item, the live browser within a minute; Done, carry on closed the item and the next run was "You helped it on a site".
+- Rare, quiet checks (13 Nov): an AI news digest agent read RSS feeds and articles, opened no search page and asked nothing.
+- A person check on a Google search (12 Nov): Do it now reopened its browser on that page in about 20 s; Done, carry on ran the job again.
+- Submit: httpbin.org's test form filled in, not submitted, asked in Needs you; Approve ran it again and the site echoed the values.
+- Its chat (12 Nov): "check make's pricing again" ran in its browser, live in the chat; a question about it went on to Agents' chat.
+- Lent tools (12 Nov, a stand-in lender): a crew member's run called a lent tool with a JSON body; the same agent with no app got none.
+- Limits: the live link expires about 15 minutes after it is issued and the browser stays open after a run; a cookie on one thread was kept after 19 hours.
+- Web search (`Gtwy_Web_Search`) failed with `insufficient_credits` on 11 and 12 Nov; browsing was not affected.
+- **UNTESTED:** a real sign-in by the team in its browser and the next run using it; Captain calling `draft_agent` with kind `browser` through viaSocket (hosted only, D194); the run limit of spending caps live.
+
+## Decisions
+
+- **Sign-ins are the person's, in its browser**. Never a password in a chat or in 50agents.
+- **The browser shows only while it is in use**: no Browser section, no per-site sign-in buttons; the rules sit behind (i).
+- **A sign-in is a Needs you item that wakes the agent whenever answered** ("the browser can get closed in the case where the user gets late, but then the needs you should get the agent active"). A check is a Solve it button first (13 Nov).
+- **Submitting when the person asks for it**, and each submit asks first in Needs you.
+- **One-off website jobs are Captain's; only repeated ones become a browser agent; search-only jobs are an AI agent with web search**.
+- **Person checks are done by the person, never worked around by the AI** (the team asked to let it bypass them; the builder's call, accepted).
+- One browser thread per agent, so sign-ins carry over. A run that dies with a server restart is failed by Agents and runs again at its next time.
+- Pages are kept as links: viaSocket gives each page's text, not a picture.
+
+## Open
+
+- A real sign-in and how long a site keeps it or a check's pass beyond a day.
+- The agent's thread grows by one exchange per run; if viaSocket stops reading long threads, start a new thread (the person signs in again).
+- Web search credits (viaSocket's provider) were out at last test, reset due 24 Nov 2026.

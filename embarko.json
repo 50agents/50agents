@@ -1,0 +1,4 @@
+{
+  "$schema": "https://embarko.ai/schema/embarko.json",
+  "schedules": [{ "cron": "*/5 * * * *", "path": "/tasks/tick", "timezone": "Asia/Kolkata", "name": "timer" }]
+}

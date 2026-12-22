@@ -1,0 +1,2085 @@
+{
+ "google-sheets": {
+  "serviceId": "rowqm5xi2",
+  "actions": {
+   "Permanently_Delete_Spreadsheet": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    }
+   ],
+   "Update_Multiple_Rows": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "grid_Id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.spreadsheet_Id",
+     "needs": [
+      "spreadsheet_Id"
+     ]
+    },
+    {
+     "key": "column_key",
+     "label": "Does your first row contain column names?",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "key": "rows_to_update",
+     "label": "Enter Row Data (Comma-Separated)",
+     "type": "input groups",
+     "required": false,
+     "shownWhen": "context?.inputData?.grid_Id",
+     "needs": [
+      "spreadsheet_Id",
+      "grid_Id",
+      "column_key"
+     ]
+    }
+   ],
+   "Update_Sheet_Name": [
+    {
+     "key": "spreadsheet_id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheet_id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_id"
+     ]
+    },
+    {
+     "key": "new_sheet_name",
+     "label": "New Sheet Name",
+     "type": "string",
+     "required": false,
+     "shownWhen": "spreadsheet_id && sheet_id"
+    }
+   ],
+   "add_conditional_formatting_rule": [
+    {
+     "key": "spreadsheet_id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheet_id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_id"
+     ]
+    },
+    {
+     "key": "cell_range",
+     "label": "Cell Range",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "rule_type",
+     "label": "Rule Type",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "condition_type",
+     "label": "Condition Type",
+     "type": "dropdown",
+     "required": false,
+     "shownWhen": "rule_type === 'boolean'"
+    },
+    {
+     "key": "condition_value",
+     "label": "Condition Value",
+     "type": "string",
+     "required": false,
+     "shownWhen": "rule_type === 'boolean' && condition_type !== 'BLANK' && condition_type !== 'NOT_BLANK' && condition_type !== 'TEXT_IS_URL' && condition_type !== 'TEXT_IS_EMAIL"
+    },
+    {
+     "key": "format.background_color",
+     "label": "Background Color (Hex)",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "format.text_color",
+     "label": "Text Color (Hex)",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "format.bold",
+     "label": "Bold Text",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "format.italic",
+     "label": "Italic Text",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "format.strikethrough",
+     "label": "Strikethrough",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "gradient_minpoint.type",
+     "label": "Min Point Type",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "gradient_minpoint.value",
+     "label": "Min Point Value",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "gradient_minpoint.color",
+     "label": "Min Point Color (Hex)",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "gradient_midpoint.enabled",
+     "label": "Enable Midpoint",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "gradient_midpoint.type",
+     "label": "Mid Point Type",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "gradient_midpoint.value",
+     "label": "Mid Point Value",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "gradient_midpoint.color",
+     "label": "Mid Point Color (Hex)",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "gradient_maxpoint.type",
+     "label": "Max Point Type",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "gradient_maxpoint.value",
+     "label": "Max Point Value",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "gradient_maxpoint.color",
+     "label": "Max Point Color (Hex)",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "rule_priority",
+     "label": "Rule Priority (Index)",
+     "type": "number",
+     "required": false
+    }
+   ],
+   "Format_Spreadsheet_Row": [
+    {
+     "key": "spreadsheet_id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheet_id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_id"
+     ]
+    },
+    {
+     "key": "row_number",
+     "label": "Row Number",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "column_range_type",
+     "label": "Apply Formatting To",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "column_range.start_column",
+     "label": "Start Column",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "column_range.end_column",
+     "label": "End Column",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "format_categories",
+     "label": "Formatting Properties to Apply",
+     "type": "multiselect",
+     "required": true
+    },
+    {
+     "key": "text_style.bold",
+     "label": "Bold",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "text_style.italic",
+     "label": "Italic",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "text_style.underline",
+     "label": "Underline",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "text_style.strikethrough",
+     "label": "Strikethrough",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "font_settings.font_family",
+     "label": "Font Family",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "font_settings.font_size",
+     "label": "Font Size (pt)",
+     "type": "number",
+     "required": false
+    },
+    {
+     "key": "font_settings.font_color",
+     "label": "Font Color (Hex Code)",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "background_color",
+     "label": "Background Color (Hex Code)",
+     "type": "string",
+     "required": false,
+     "shownWhen": "format_categories && format_categories.includes('background')"
+    },
+    {
+     "key": "alignment.horizontal",
+     "label": "Horizontal Alignment",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "alignment.vertical",
+     "label": "Vertical Alignment",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "wrap_strategy",
+     "label": "Text Wrap",
+     "type": "dropdown",
+     "required": false,
+     "shownWhen": "format_categories && format_categories.includes('wrap')"
+    },
+    {
+     "key": "number_format.type",
+     "label": "Format Type",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "number_format.pattern",
+     "label": "Custom Pattern",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "borders.apply_to",
+     "label": "Apply Border To",
+     "type": "multiselect",
+     "required": false
+    },
+    {
+     "key": "borders.style",
+     "label": "Border Style",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "borders.color",
+     "label": "Border Color (Hex Code)",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "Batch_Update_Cell_Values": [
+    {
+     "key": "spreadSheet_id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheet_id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadSheet_id"
+     ]
+    },
+    {
+     "key": "value_input_option",
+     "label": "Value Input Option",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "updates.range",
+     "label": "Range",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "updates.values",
+     "label": "Values",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "updates.major_dimension",
+     "label": "Write Direction",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "include_values_in_response",
+     "label": "Include Updated Values in Response",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "response_value_render_option",
+     "label": "Response Value Format",
+     "type": "dropdown",
+     "required": false,
+     "shownWhen": "include_values_in_response === true"
+    }
+   ],
+   "List_Spreadsheet_Tabs": [
+    {
+     "key": "spreadSheet_id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    }
+   ],
+   "List_Spreadsheets": [
+    {
+     "key": "fetch_mode",
+     "label": "How Do You Want to Fetch Spreadsheets?",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "search_keyword",
+     "label": "Search Keyword",
+     "type": "string",
+     "required": false,
+     "shownWhen": "fetch_mode === 'search'"
+    },
+    {
+     "key": "modified_after",
+     "label": "Modified After",
+     "type": "string",
+     "required": false,
+     "shownWhen": "fetch_mode === 'recent'"
+    },
+    {
+     "key": "source",
+     "label": "Search Location",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "shared_drive_id",
+     "label": "Shared Drive",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "source === 'drive'"
+    },
+    {
+     "key": "owner_filter",
+     "label": "Ownership Filter",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "sort_by",
+     "label": "Sort By",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "sort_order",
+     "label": "Sort Order",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "max_results",
+     "label": "Maximum Results",
+     "type": "number",
+     "required": false
+    },
+    {
+     "key": "response_fields",
+     "label": "Fields to Include in Response",
+     "type": "multiselect",
+     "required": false
+    },
+    {
+     "key": "page_token",
+     "label": "Page Token (For Next Page)",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "Create_Spreadsheet_From_Template": [
+    {
+     "key": "template_id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "selected_sheets",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "template_id"
+     ]
+    },
+    {
+     "key": "title",
+     "label": "Spreadsheet Name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "folder_id",
+     "label": "Destination Folder",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true
+    },
+    {
+     "key": "tags",
+     "label": "Template Tags",
+     "type": "input groups",
+     "required": false,
+     "needs": [
+      "template_id",
+      "selected_sheets"
+     ]
+    },
+    {
+     "key": "permission",
+     "label": "Share File",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "role",
+     "label": "Role",
+     "type": "dropdown",
+     "required": false,
+     "shownWhen": "permission"
+    },
+    {
+     "key": "emailAddress",
+     "label": "Email Address",
+     "type": "string",
+     "required": false,
+     "shownWhen": "permission === 'share_with_user'"
+    },
+    {
+     "key": "download_formats",
+     "label": "Include Download Links Format in Response",
+     "type": "multiselect",
+     "required": false
+    }
+   ],
+   "Clear_Spreadsheet_Row": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "grid_Id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id"
+     ]
+    },
+    {
+     "key": "rows_input",
+     "label": "Row(s) to Clear",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Get_Row_Details": [
+    {
+     "key": "spreadSheet_id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheet_id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadSheet_id"
+     ]
+    },
+    {
+     "key": "column_key",
+     "label": "Does your first row contain column name?",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "key": "row_number",
+     "label": "Row Number",
+     "type": "number",
+     "required": false,
+     "shownWhen": "context?.inputData?.sheet_id"
+    }
+   ],
+   "Find_Subsheet": [
+    {
+     "key": "spreadsheet_id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "matchType",
+     "label": "Match Type",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "sheet_name",
+     "label": "Subsheet Name",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Create_a_Spreadsheet": [
+    {
+     "key": "spreadsheet_title",
+     "label": "Spreadsheet Title",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Get_Rows_From_Range": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "grid_Id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id"
+     ]
+    },
+    {
+     "key": "range",
+     "label": "Range",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Create_Sheet_Column": [
+    {
+     "key": "spreadsheetId",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheetId",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheetId"
+     ]
+    },
+    {
+     "key": "insertIndex",
+     "label": "Insert Column Index",
+     "type": "number",
+     "required": true
+    },
+    {
+     "key": "columnHeader",
+     "label": "Column Header",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Create_Subsheet": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheet_title",
+     "label": "Subsheet Name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "sheet_position",
+     "label": "Subsheet Position",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "column_names",
+     "label": "Column Headers",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "Add_Multiple_Rows": [
+    {
+     "key": "spreadSheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheet_id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadSheet_Id"
+     ]
+    },
+    {
+     "key": "use_json_rows",
+     "label": "Provide rows as JSON",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "rows_json",
+     "label": "Rows (JSON Array)",
+     "type": "string",
+     "required": false,
+     "shownWhen": "use_json_rows === true"
+    },
+    {
+     "key": "column_name",
+     "label": "Enter Row Data (Comma-Separated)",
+     "type": "input groups",
+     "required": false,
+     "shownWhen": "use_json_rows === false",
+     "needs": [
+      "sheet_id",
+      "spreadSheet_Id"
+     ]
+    }
+   ],
+   "Copy_Sheet_To_Spreadsheet": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Source Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "grid_Id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id"
+     ]
+    },
+    {
+     "key": "destinationSpreadsheetId",
+     "label": "Destination Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    }
+   ],
+   "Lookup_Spreadsheet_Rows": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheet_Id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id"
+     ]
+    },
+    {
+     "key": "search_filter.column_key",
+     "label": "Does your first row contain column name?",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "key": "search_filter.type_search_filter",
+     "label": "Search Filter Type",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "search_filter.lookupColumn",
+     "label": "Lookup Column",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.search_filter?.type_search_filter === 'basic'",
+     "needs": [
+      "spreadsheet_Id",
+      "sheet_Id",
+      "search_filter"
+     ]
+    },
+    {
+     "key": "search_filter.lookupValue",
+     "label": "Lookup Value",
+     "type": "string",
+     "required": false,
+     "shownWhen": "context?.inputData?.search_filter?.type_search_filter === 'basic'"
+    },
+    {
+     "key": "search_filter.ai_search",
+     "label": "Advance Filter Condition Prompt",
+     "type": "aifield",
+     "required": false,
+     "shownWhen": "context?.inputData?.search_filter?.type_search_filter === 'advance'"
+    },
+    {
+     "key": "sorting.row_count",
+     "label": "Row Count",
+     "type": "number",
+     "required": false
+    },
+    {
+     "key": "sorting.is_last_row",
+     "label": "Search from last row",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "key": "sorting.returnColumn",
+     "label": "Return Columns",
+     "type": "multiselect",
+     "required": false,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id",
+      "sheet_Id",
+      "search_filter"
+     ]
+    }
+   ],
+   "Add_New_Row_to_Sheet": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "grid_Id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id"
+     ]
+    },
+    {
+     "key": "column_key",
+     "label": "Does your first row contain column name?",
+     "type": "boolean",
+     "required": false,
+     "shownWhen": "context?.inputData?.spreadsheet_Id && context?.inputData?.grid_Id"
+    },
+    {
+     "key": "column_selected",
+     "label": "Columns",
+     "type": "multiselect",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id",
+      "grid_Id",
+      "column_key"
+     ]
+    },
+    {
+     "key": "column_name",
+     "label": "Column Values",
+     "type": "input groups",
+     "required": true,
+     "needs": [
+      "spreadsheet_Id",
+      "grid_Id",
+      "column_key",
+      "column_selected"
+     ]
+    }
+   ],
+   "Delete_Rows": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "grid_Id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id"
+     ]
+    },
+    {
+     "key": "deletion_mode",
+     "label": "Deletion Mode",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "start_row",
+     "label": "Start Row Number",
+     "type": "number",
+     "required": false,
+     "shownWhen": "deletion_mode === 'range'"
+    },
+    {
+     "key": "end_row",
+     "label": "End Row Number",
+     "type": "number",
+     "required": false,
+     "shownWhen": "deletion_mode === 'range'"
+    },
+    {
+     "key": "row_numbers",
+     "label": "Row Numbers to Delete",
+     "type": "string",
+     "required": false,
+     "shownWhen": "deletion_mode === 'specific'"
+    }
+   ],
+   "List_Rows_in_Sheet": [
+    {
+     "key": "spreadSheet_id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "sheet_id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadSheet_id"
+     ]
+    },
+    {
+     "key": "column_key",
+     "label": "Does your first row contain column name?",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "key": "sorting_limit.row_count",
+     "label": "Row Count",
+     "type": "number",
+     "required": false
+    },
+    {
+     "key": "sorting_limit.is_last_row",
+     "label": "List from last row",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "sorting_limit.offset_row",
+     "label": "Offset Row",
+     "type": "number",
+     "required": false,
+     "shownWhen": "!context?.inputData?.sorting_limit?.is_last_row"
+    }
+   ],
+   "Update_Spreadsheet_Row": [
+    {
+     "key": "spreadsheet_Id",
+     "label": "Spreadsheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "grid_Id",
+     "label": "Sheet",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id"
+     ]
+    },
+    {
+     "key": "record",
+     "label": "Row Number",
+     "type": "number",
+     "required": false,
+     "shownWhen": "context?.inputData?.grid_Id"
+    },
+    {
+     "key": "column_key",
+     "label": "Does your first row contain column name?",
+     "type": "boolean",
+     "required": false,
+     "shownWhen": "context?.inputData?.spreadsheet_Id && context?.inputData?.grid_Id"
+    },
+    {
+     "key": "valueInputOption",
+     "label": "Value Input Option",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "column_selected",
+     "label": "Columns",
+     "type": "multiselect",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "spreadsheet_Id",
+      "grid_Id",
+      "column_key"
+     ]
+    },
+    {
+     "key": "column_name",
+     "label": "Column Values",
+     "type": "input groups",
+     "required": true,
+     "needs": [
+      "spreadsheet_Id",
+      "grid_Id",
+      "column_key",
+      "column_selected"
+     ]
+    }
+   ]
+  }
+ },
+ "slack": {
+  "serviceId": "rowbu58rc",
+  "actions": {
+   "Download_File": [
+    {
+     "key": "file",
+     "label": "File",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    }
+   ],
+   "Get_File_Info": [
+    {
+     "key": "file",
+     "label": "File",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    }
+   ],
+   "Add_Reaction_to_a_Message": [
+    {
+     "key": "channel_id",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "timestamp",
+     "label": "Message Timestamp",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "channel_id"
+     ]
+    },
+    {
+     "key": "name",
+     "label": "Emoji Name",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Lookup_Canvas_Sections": [
+    {
+     "key": "canvas_id",
+     "label": "Canvas",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "section_types",
+     "label": "Heading Levels",
+     "type": "multiselect",
+     "required": false
+    },
+    {
+     "key": "contains_text",
+     "label": "Contains Text",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "Update_Canvas": [
+    {
+     "key": "canvas_id",
+     "label": "Canvas",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "operation",
+     "label": "What do you want to do?",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "new_title",
+     "label": "New Title",
+     "type": "string",
+     "required": false,
+     "shownWhen": "operation === 'rename'"
+    },
+    {
+     "key": "section_id",
+     "label": "Section",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "operation === 'replace_section' || operation === 'insert_before' || operation === 'insert_after' || operation === 'delete_section'",
+     "needs": [
+      "canvas_id"
+     ]
+    },
+    {
+     "key": "markdown_content",
+     "label": "Content",
+     "type": "markdown",
+     "required": false,
+     "shownWhen": "operation !== 'rename' && operation !== 'delete_section'"
+    }
+   ],
+   "Send_Block_Kit_Message": [
+    {
+     "key": "messageto",
+     "label": "Send Message To",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "userId",
+     "label": "User IDs",
+     "type": "string",
+     "required": false,
+     "shownWhen": "context?.inputData?.messageto === 'user'"
+    },
+    {
+     "key": "channel_id",
+     "label": "Channels",
+     "type": "multiselect",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.messageto === 'channel'"
+    },
+    {
+     "key": "notification_type",
+     "label": "Who to Notify?",
+     "type": "dropdown",
+     "required": false,
+     "shownWhen": "context?.inputData?.messageto === 'channel'"
+    },
+    {
+     "key": "tagged_users",
+     "label": "People to Notify",
+     "type": "multiselect",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.messageto === 'channel' && context?.inputData?.notification_type === 'specific'"
+    },
+    {
+     "key": "content",
+     "label": "Slack Message JSON Payload",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "isScheduledMessage",
+     "label": "Is This a Scheduled Message?",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "post_at",
+     "label": "Post At",
+     "type": "string",
+     "required": false,
+     "shownWhen": "isScheduledMessage === 'yes'"
+    },
+    {
+     "key": "bot_details.bot_name",
+     "label": "Bot Display Name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "bot_details.customIcon",
+     "label": "Use a Custom Icon for the Bot",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "bot_details.icon_type",
+     "label": "Custom Icon Type",
+     "type": "dropdown",
+     "required": false,
+     "shownWhen": "bot_details.customIcon === true"
+    },
+    {
+     "key": "bot_details.emoji",
+     "label": "Emoji Code",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'emoji'"
+    },
+    {
+     "key": "bot_details.url",
+     "label": "Icon Image URL",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'url'"
+    },
+    {
+     "key": "isReplyMessage",
+     "label": "Reply to a Message?",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "thread_ts",
+     "label": "Reply Timestamp",
+     "type": "string",
+     "required": false,
+     "shownWhen": "isReplyMessage === true"
+    },
+    {
+     "key": "reply_broadcast",
+     "label": "Reply Broadcast",
+     "type": "boolean",
+     "required": false,
+     "shownWhen": "isReplyMessage === true"
+    },
+    {
+     "key": "unfurl_links",
+     "label": "Unfurl Links",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "unfurl_media",
+     "label": "Unfurl Media",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "buttons",
+     "label": "Buttons",
+     "type": "dictionary",
+     "required": false
+    }
+   ],
+   "List_all_Public_Channels": [
+    {
+     "key": "exclude_archived_value",
+     "label": "Exclude Archived Channels",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "limit",
+     "label": "Maximum Results",
+     "type": "number",
+     "required": false
+    }
+   ],
+   "Create_Canvas": [
+    {
+     "key": "title",
+     "label": "Canvas Title",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "channel_id",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true
+    },
+    {
+     "key": "markdown_content",
+     "label": "Canvas Content",
+     "type": "markdown",
+     "required": false
+    }
+   ],
+   "Get_User_Complete_Profile_Details_by_ID": [
+    {
+     "key": "user_id",
+     "label": "User ID",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Make_Slack_File_Public": [
+    {
+     "key": "file",
+     "label": "File ID",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Get_User_Information": [
+    {
+     "key": "search_by",
+     "label": "Search By",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "email",
+     "label": "Email Address",
+     "type": "string",
+     "required": false,
+     "shownWhen": "context?.inputData?.search_by === 'email_search'"
+    },
+    {
+     "key": "name",
+     "label": "Name",
+     "type": "string",
+     "required": false,
+     "shownWhen": "context?.inputData?.search_by === 'name'"
+    },
+    {
+     "key": "response_fields",
+     "label": "Response Fields",
+     "type": "multiselect",
+     "required": false
+    }
+   ],
+   "Get_all_Channel_Members": [
+    {
+     "key": "channel_id",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "filter_by",
+     "label": "User Filter",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "fields_to_return",
+     "label": "Fields to Return",
+     "type": "multiselect",
+     "required": true
+    }
+   ],
+   "Send_Direct_Message": [
+    {
+     "key": "userId",
+     "label": "User",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "content",
+     "label": "Message Content",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "isScheduledMessage",
+     "label": "Is this a scheduled message?",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "post_at",
+     "label": "Post At",
+     "type": "string",
+     "required": false,
+     "shownWhen": "isScheduledMessage === 'yes'"
+    },
+    {
+     "key": "bot_details.bot_name",
+     "label": "Bot Display Name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "bot_details.customIcon",
+     "label": "Use a Custom Icon for the Bot",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "key": "bot_details.icon_type",
+     "label": "Custom Icon Type",
+     "type": "dropdown",
+     "required": false,
+     "shownWhen": "bot_details.customIcon"
+    },
+    {
+     "key": "bot_details.emoji",
+     "label": "Emoji Code",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'emoji'"
+    },
+    {
+     "key": "bot_details.url",
+     "label": "Icon Image URL",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'url'"
+    }
+   ],
+   "Add_Users_to_Channel": [
+    {
+     "key": "channel_id",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "userid",
+     "label": "Users",
+     "type": "multiselect",
+     "required": true,
+     "fromAccount": true
+    }
+   ],
+   "Get_Messages_from_Slack": [
+    {
+     "key": "channel_id",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "messageof",
+     "label": "Include Thread Replies",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "key": "parent_message_ts",
+     "label": "Message",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "messageof === true",
+     "needs": [
+      "channel_id"
+     ]
+    },
+    {
+     "key": "time_range",
+     "label": "Message Time Range",
+     "type": "aifield",
+     "required": false
+    }
+   ],
+   "Find_Public_channel": [
+    {
+     "key": "search_type",
+     "label": "Search By",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "query",
+     "label": "Search Query",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "send_bingage_lead_to_slack": [
+    {
+     "key": "channel",
+     "label": "Slack Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "lead_details.lead_details.name",
+     "label": "Name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "lead_details.lead_details.email",
+     "label": "Email",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "lead_details.lead_details.phone",
+     "label": "Phone",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "lead_details.lead_details.message",
+     "label": "Message",
+     "type": "markdown",
+     "required": false
+    },
+    {
+     "key": "include_timestamp",
+     "label": "Include Timestamp",
+     "type": "boolean",
+     "required": true
+    }
+   ],
+   "List_all_Private_Channels": [
+    {
+     "key": "exclude_archived_value",
+     "label": "Exclude Archived Channels",
+     "type": "boolean",
+     "required": false
+    }
+   ],
+   "Edit_Channel_Message": [
+    {
+     "key": "channel_id",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "time_range",
+     "label": "Message Time Range",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "message_select",
+     "label": "Select Message",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "channel_id && time_range",
+     "needs": [
+      "time_range",
+      "channel_id"
+     ]
+    },
+    {
+     "key": "text",
+     "label": "New Message Text",
+     "type": "markdown",
+     "required": true
+    }
+   ],
+   "Get_Thread_Replies": [
+    {
+     "key": "channel",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "parent_message_ts",
+     "label": "Message",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "channel"
+     ]
+    }
+   ],
+   "Create_Private_Channel": [
+    {
+     "key": "channel_name",
+     "label": "Channel Name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "is_private",
+     "label": "Make Channel Private",
+     "type": "boolean",
+     "required": true
+    }
+   ],
+   "Message_Private_Channel": [
+    {
+     "key": "channel",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "message",
+     "label": "Message",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Set_Channel_Topic": [
+    {
+     "key": "channel",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "topic",
+     "label": "Channel Topic",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Create_Channel": [
+    {
+     "key": "name",
+     "label": "Channel Name",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Send_Message_as_Thread": [
+    {
+     "key": "channel",
+     "label": "Channel ",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "thread_ts",
+     "label": "Existing Message                            ",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true,
+     "needs": [
+      "channel"
+     ]
+    },
+    {
+     "key": "text",
+     "label": "Message",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "isScheduledMessage",
+     "label": "Is this a scheduled message?",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "post_at",
+     "label": "Post At",
+     "type": "string",
+     "required": false,
+     "shownWhen": "isScheduledMessage === 'yes'"
+    },
+    {
+     "key": "bot_details.bot_name",
+     "label": "Bot Display Name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "bot_details.customIcon",
+     "label": "Use a Custom Icon for the Bot",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "key": "bot_details.icon_type",
+     "label": "Custom Icon Type",
+     "type": "dropdown",
+     "required": false,
+     "shownWhen": "bot_details.customIcon"
+    },
+    {
+     "key": "bot_details.emoji",
+     "label": "Emoji Code",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'emoji'"
+    },
+    {
+     "key": "bot_details.url",
+     "label": "Icon Image URL",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'url'"
+    }
+   ],
+   "Chat_update_slack_block_or_message_using_messageTs": [
+    {
+     "key": "channel_id",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "message_ts",
+     "label": "Message Timestamp",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "message_text",
+     "label": "Message Text",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "message_block",
+     "label": "Message Blocks (JSON)",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "View_open_BlockKit_Modal_using_JSON": [
+    {
+     "key": "trigger_id",
+     "label": "Trigger ID",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "view",
+     "label": "Block Kit JSON (String Format)",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "private_metadata.key",
+     "label": "Key",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "private_metadata.value",
+     "label": "Value",
+     "type": "string",
+     "required": false
+    }
+   ],
+   "Send_Block/buttons/Intractive_message_using_AI": [
+    {
+     "key": "channel_id",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": true,
+     "fromAccount": true
+    },
+    {
+     "key": "content",
+     "label": "Block Kit JSON",
+     "type": "string",
+     "required": true
+    }
+   ],
+   "Send_Interactive_Message": [
+    {
+     "key": "messageto",
+     "label": "Message to User or Channel",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "channel_id",
+     "label": "Channel",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.messageto === 'channel'"
+    },
+    {
+     "key": "userId",
+     "label": "User",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.messageto === 'user'"
+    },
+    {
+     "key": "content",
+     "label": "Message Content",
+     "type": "markdown",
+     "required": true
+    },
+    {
+     "key": "operation",
+     "label": "Action Type",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "blockit-kit-ai",
+     "label": "Message - JSON Block kit",
+     "type": "aifield",
+     "required": false,
+     "shownWhen": "context?.inputData?.operation === 'Form'"
+    },
+    {
+     "key": "notSubmitForm",
+     "label": "Prevent submit form by default",
+     "type": "boolean",
+     "required": false,
+     "shownWhen": "['operation'] === 'Form'"
+    },
+    {
+     "key": "buttons",
+     "label": "Buttons",
+     "type": "dictionary",
+     "required": false,
+     "shownWhen": "['operation'] === 'Approval'"
+    },
+    {
+     "key": "buttonText",
+     "label": "Button Text",
+     "type": "string",
+     "required": false,
+     "shownWhen": "['operation'] === 'Form'"
+    },
+    {
+     "key": "bot_details.bot_name",
+     "label": "Bot Display Name",
+     "type": "string",
+     "required": true
+    },
+    {
+     "key": "bot_details.customIcon",
+     "label": "Use a Custom Icon for the Bot",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "key": "bot_details.icon_type",
+     "label": "Custom Icon Type",
+     "type": "dropdown",
+     "required": false,
+     "shownWhen": "bot_details.customIcon"
+    },
+    {
+     "key": "bot_details.emoji",
+     "label": "Emoji Code",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'emoji'"
+    },
+    {
+     "key": "bot_details.url",
+     "label": "Icon Image URL",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'url'"
+    },
+    {
+     "key": "isScheduledMessage",
+     "label": "Is this a scheduled message?",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "post_at",
+     "label": "Post At",
+     "type": "string",
+     "required": false,
+     "shownWhen": "isScheduledMessage === 'yes'"
+    }
+   ],
+   "Send_Message": [
+    {
+     "key": "destination.messageto",
+     "label": "Send Message To ",
+     "type": "dropdown",
+     "required": true
+    },
+    {
+     "key": "destination.thread_channel_id",
+     "label": "On",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.destination?.messageto === 'thread'"
+    },
+    {
+     "key": "destination.channel_id",
+     "label": "Channels",
+     "type": "multiselect",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.destination?.messageto === \"channel\""
+    },
+    {
+     "key": "destination.userId",
+     "label": "Users",
+     "type": "multiselect",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.destination?.messageto === \"user\""
+    },
+    {
+     "key": "destination.thread_ts",
+     "label": "Thread",
+     "type": "dropdown",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.destination?.thread_channel_id",
+     "needs": [
+      "destination"
+     ]
+    },
+    {
+     "key": "destination.tagged_users",
+     "label": "Also notify",
+     "type": "multiselect",
+     "required": false,
+     "fromAccount": true,
+     "shownWhen": "context?.inputData?.destination?.thread_ts || context?.inputData?.destination?.[\"channel_id\"]?.[0]"
+    },
+    {
+     "key": "destination.reply_broadcast",
+     "label": "Also Send to Channel",
+     "type": "boolean",
+     "required": false,
+     "shownWhen": "context?.inputData?.destination?.thread_ts"
+    },
+    {
+     "key": "markdown_content",
+     "label": "With message",
+     "type": "markdown",
+     "required": false,
+     "shownWhen": "context?.inputData?.destination?.channel_id || context?.inputData?.destination?.thread_ts || context?.inputData?.destination?.userId"
+    },
+    {
+     "key": "buttons",
+     "label": "Action Buttons",
+     "type": "dictionary",
+     "required": false
+    },
+    {
+     "key": "schedule_type",
+     "label": "Schedule With",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "delay_value",
+     "label": "Delay (in minutes)",
+     "type": "number",
+     "required": false,
+     "shownWhen": "context?.inputData?.schedule_type === 'delay'"
+    },
+    {
+     "key": "post_at",
+     "label": "At",
+     "type": "string",
+     "required": false,
+     "shownWhen": "context?.inputData?.schedule_type === 'datetime'"
+    },
+    {
+     "key": "bot_details.bot_name",
+     "label": "Display Name",
+     "type": "string",
+     "required": false
+    },
+    {
+     "key": "bot_details.icon_type",
+     "label": "Custom Icon Type",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "bot_details.emoji",
+     "label": "Emoji Code",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'emoji'"
+    },
+    {
+     "key": "bot_details.url",
+     "label": "Icon Image URL",
+     "type": "string",
+     "required": false,
+     "shownWhen": "bot_details.icon_type === 'url'"
+    },
+    {
+     "key": "preview.unfurl_links",
+     "label": "Show Link Preview",
+     "type": "dropdown",
+     "required": false
+    },
+    {
+     "key": "preview.unfurl_media",
+     "label": "Show Media Preview",
+     "type": "dropdown",
+     "required": false
+    }
+   ]
+  }
+ }
+}

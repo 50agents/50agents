@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* 50agents: the website's palette. No brand colour: near-black ink for text and buttons, white where
+       you work, warm paper for the frame (sidebar, tab bar). The crew is the only saturated colour. */
+    --background: #FFFFFF;
+    --foreground: #111214;
+    --card: #FFFFFF;
+    --card-foreground: #111214;
+    --popover: #FFFFFF;
+    --popover-foreground: #111214;
+    --primary: #111214;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F6F7F9;
+    --secondary-foreground: #111214;
+    --muted: #F6F7F9;
+    --muted-foreground: #4F535B;
+    --accent: #F2F3F5;
+    --accent-foreground: #111214;
+    --destructive: #A3242F;
+    /* status, from the website (--ok, --ask, --note): works or done, needs you, information. Failed is --destructive. */
+    --success: #17703F;
+    --warning: #B4410B;
+    --info: #3355CC;
+    --border: #E7E8EB;
+    --input: #E7E8EB;
+    --ring: #A3A6AD;
+    --chart-1: #111214;
+    --chart-2: #4F535B;
+    --chart-3: #8A8E96;
+    --chart-4: #C4C7CD;
+    --chart-5: #E7E8EB;
+    --radius: 0.625rem;
+    --sidebar: #FAFAF9;
+    --sidebar-foreground: #111214;
+    --sidebar-primary: #111214;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #F0F0EE;
+    --sidebar-accent-foreground: #111214;
+    --sidebar-border: #EBEBEA;
+    --sidebar-ring: #A3A6AD;
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+/* The characters: the one custom part (D168). States: busy, sad, happy, ghost. */
+.face{flex:none;display:inline-block;vertical-align:middle;overflow:visible}
+.face .ey{transform-box:fill-box;transform-origin:center;animation:blink var(--bl,5.2s) infinite;animation-delay:var(--bd,0s);transition:transform .35s}
+@keyframes blink{0%,95%,100%{scale:1 1}97%{scale:1 .12}}
+.face .frown,.face .brow,.face .happy{display:none}
+.face.busy .ey{animation:look 1.5s ease-in-out infinite;animation-delay:var(--bd,0s)}
+@keyframes look{0%,100%{translate:-1.6px 0}50%{translate:1.6px 0}}
+.face.sad .ey{transform:translateY(2.6px) scaleY(.7);animation:none}
+.face.sad .smile{display:none}
+.face.sad .frown,.face.sad .brow{display:inline}
+.face.happy .ey{display:none}
+.face.happy .happy{display:inline}
+.face.ghost{filter:grayscale(1);opacity:.28}
+.face.sleep{opacity:.55;filter:saturate(.35)}.face.sleep .ey{transform:scaleY(.14);animation:none}.face.sleep .smile,.face.sleep .frown,.face.sleep .brow{opacity:0}
+@media (prefers-reduced-motion: reduce){.face .ey{animation:none!important}}
+
+/* The host pins its badge bottom-left over the phone tab bar; lift the bar above it only where the badge exists. */
+body:has(embarko-badge) .phone-frame{height:calc(100dvh - 56px)}
+body:has(embarko-badge) [data-slot=sidebar-footer]{padding-bottom:56px}
+
+/* Where you are: the selected sidebar item is ink with white bold text, hover or not. */
+/* the open screen: a light fill and weight, not a black bar ("too dark and visually heavy") */
+[data-slot=sidebar-menu-button][data-active=true],[data-slot=sidebar-menu-button][data-active=true]:hover{background:#ECECEA;color:var(--sidebar-foreground);font-weight:600}
+[data-slot=sidebar-menu-button][data-active=true] + [data-slot=sidebar-menu-badge]{color:var(--sidebar-foreground)}

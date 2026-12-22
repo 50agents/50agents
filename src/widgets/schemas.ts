@@ -1,0 +1,21 @@
+// Every widget's schema, for the AI's prompt. Server-safe: no React. A new widget adds one line here.
+import type { WidgetSchema } from "./types"
+import choices from "./kit/choices/schema"
+import confirm from "./kit/confirm/schema"
+import plan from "./kit/plan/schema"
+import table from "./kit/table/schema"
+import stats from "./kit/stats/schema"
+import chart from "./kit/chart/schema"
+import list from "./kit/list/schema"
+import form from "./kit/form/schema"
+import result from "./kit/result/schema"
+import connect from "./kit/connect/schema"
+import needs from "./kit/needs/schema"
+import open from "./kit/open/schema"
+import agentPlan from "./kit/agent_plan/schema"
+import agent from "./kit/agent/schema"
+import appPlan from "./kit/app_plan/schema"
+import appBuild from "./kit/app_build/schema"
+import transfer from "./kit/transfer/schema"
+
+export const SCHEMAS: WidgetSchema[] = [choices, confirm, plan, table, stats, chart, list, form, result, connect, open, needs, agentPlan, agent, appPlan, appBuild, transfer]

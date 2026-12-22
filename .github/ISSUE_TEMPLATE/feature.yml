@@ -1,0 +1,20 @@
+name: Feature idea
+description: Something 50agents should do
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The job your business needs done, in a sentence or two.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+  - type: input
+    id: apps
+    attributes:
+      label: Apps involved
+      placeholder: Gmail, HubSpot, Slack ...
