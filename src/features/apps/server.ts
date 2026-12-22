@@ -1350,7 +1350,7 @@ async function readSourcesOnce(said: string, name: string, tr?: ReturnType<typeo
     if (x.kind === "app") {
       const hit = m ? (await m.findApps(x.name.replace(/\b(dms?|messages?|inbox|account|page)\b/gi, "").trim() || x.name).catch(() => [])).find(a => a.kind === "app") : undefined
       if (hit && out.some(o => o.app?.slug === hit.slug)) continue // "Instagram" and "Instagram DMs" are one source
-      out.push(hit ? { ...x, app: { name: hit.name, slug: hit.slug, signIn: hit.needsSignIn }, how: `Comes in from ${hit.name}` } : { ...x, kind: "other", how: `${x.name} isn't one of the 2,300+ apps yet: add these by hand for now` })
+      out.push(hit ? { ...x, app: { name: hit.name, slug: hit.slug, signIn: hit.needsSignIn }, how: `Comes in from ${hit.name}` } : { ...x, kind: "other", how: `${x.name} isn't one of the 2,700+ apps yet: add these by hand for now` })
     } else if (x.kind === "form") out.push({ ...x, how: mail ? `Each entry comes in from the email your form sends to ${mail.name}` : "Each entry comes in from the email your form sends you, once that email is connected; or add them by hand" })
     else out.push({ ...x, how: "Added by hand, or forward them to me" })
   }

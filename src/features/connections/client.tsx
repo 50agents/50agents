@@ -105,7 +105,7 @@ function useDebounced(v: string, ms = 250) {
   return d
 }
 
-/** Connect an app: search 2,300+ apps, connect one, or add another connection to an app you have. */
+/** Connect an app: search 2,700+ apps, connect one, or add another connection to an app you have. */
 function ConnectDialog({ open, onOpenChange, have }: { open: boolean; onOpenChange: (o: boolean) => void; have: Set<string> }) {
   const [q, setQ] = useState("")
   const dq = useDebounced(q.trim())
@@ -115,7 +115,7 @@ function ConnectDialog({ open, onOpenChange, have }: { open: boolean; onOpenChan
       <DialogContent className="top-[10%] translate-y-0 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Connect an app</DialogTitle>
-          <DialogDescription>Search 2,300+ apps. You sign in once; your agents use it from then on.</DialogDescription>
+          <DialogDescription>Search 2,700+ apps. You sign in once; your agents use it from then on.</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />

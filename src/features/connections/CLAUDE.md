@@ -3,7 +3,7 @@
 Naming: the product calls the main AI "Captain"; the code and some routes still say "chief". This file says Captain.
 
 ## What it does
-The workspace's connections, made by the owner and used by every agent. Each workspace (a 36Blocks company, `src/server/workspace.ts`) has its own viaSocket user (`workspaceId()` in `src/server/viasocket.ts`; `ws-c<companyId>`), so connections never cross workspaces. `WORKSPACE_ID` only sets the first (legacy) workspace's user; a local run gets `ws-local-<you>`. Every connection belongs to the workspace it was made in. An app can have several connections (two Gmail accounts), each with a name the owner gives it. Shows every connection with its status (works, or sign-in expired), opens a side panel per connection with everything about it, connects new apps from the catalog of 2,300+, signs in again in place (to reconnect or to change what it may do), and removes one after asking.
+The workspace's connections, made by the owner and used by every agent. Each workspace (a 36Blocks company, `src/server/workspace.ts`) has its own viaSocket user (`workspaceId()` in `src/server/viasocket.ts`; `ws-c<companyId>`), so connections never cross workspaces. `WORKSPACE_ID` only sets the first (legacy) workspace's user; a local run gets `ws-local-<you>`. Every connection belongs to the workspace it was made in. An app can have several connections (two Gmail accounts), each with a name the owner gives it. Shows every connection with its status (works, or sign-in expired), opens a side panel per connection with everything about it, connects new apps from the catalog of 2,700+, signs in again in place (to reconnect or to change what it may do), and removes one after asking.
 
 ## Screens
 `/connections` (nav "Connections", group main, order 5 (on a phone it sits in More)), on `Page` (width wide, D191).
@@ -45,7 +45,7 @@ Hooks (`/hooks/connections`, called by viaSocket):
 
 Timer: `tick` runs the sync.
 
-Lent to Captain: `prompt` (connections that work, by name; those that need reconnecting; or "none yet, ask the user to connect"; and that `/connections` is where apps are connected, renamed and removed, so Captain can open it, D186), and the tools `list_connections` and `find_apps` (the prompt points Captain to find_apps for any of the 2,300+ apps or a built-in tool).
+Lent to Captain: `prompt` (connections that work, by name; those that need reconnecting; or "none yet, ask the user to connect"; and that `/connections` is where apps are connected, renamed and removed, so Captain can open it, D186), and the tools `list_connections` and `find_apps` (the prompt points Captain to find_apps for any of the 2,700+ apps or a built-in tool).
 
 Exported for other slices (server only):
 - **Who may use a connection**: each connection is for the whole workspace (Captain and every agent; the default) or only for the agents picked. Captain, with no agent, uses only whole-workspace connections; an agent uses one picked for it first, then a whole-workspace one.

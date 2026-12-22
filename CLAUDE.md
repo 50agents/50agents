@@ -107,4 +107,4 @@ People build separate parts; these keep them one product:
 
 ## Writing
 
-viaSocket has a lowercase v. No em dashes. The integration count is 2,300+. Every agent mention says "AI agent" or "browser agent" (D210: never "normal agent"). Words on screen are plain and short: no "workflow", "trigger", "token", "embed", "LLM".
+viaSocket has a lowercase v. No em dashes. The integration count is 2,700+. Every agent mention says "AI agent" or "browser agent" (D210: never "normal agent"). Words on screen are plain and short: no "workflow", "trigger", "token", "embed", "LLM".

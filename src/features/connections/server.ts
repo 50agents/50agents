@@ -425,7 +425,7 @@ api.post("/catch", async c => {
   return c.json({ rows: rows().filter(r => r.service_id === serviceId).map(r => view(r, used)) })
 })
 
-/** The catalog type-ahead: 2,300+ apps. Public data. */
+/** The catalog type-ahead: 2,700+ apps. Public data. */
 api.get("/search", async c => {
   const q = (c.req.query("q") || "").trim()
   if (!q) return c.json([])
@@ -596,7 +596,7 @@ async function builtIns(): Promise<CatalogEntry[]> {
   return list
 }
 
-/** The best matches from the catalog of 2,300+ apps plus matching built-in tools, each with whether it is connected here. */
+/** The best matches from the catalog of 2,700+ apps plus matching built-in tools, each with whether it is connected here. */
 export async function findApps(query: string): Promise<FoundApp[]> {
   const cat = viasocket().catalog
   const [found, built] = await Promise.all([cat.search(query).catch(() => []), builtIns().catch(() => [])])
@@ -624,7 +624,7 @@ hooks.post("/find_apps", async c => {
     ok: true, query: q, apps,
     next: apps.length
       ? "An app marked connected works now. For one that is not connected and needs a sign-in, show the connect widget with its name, and say why it is needed. A tool that needs no sign-in can be used without connecting."
-      : "Nothing matched among the 2,300+ apps and the built-in tools. Try another name or say what it should do in other words.",
+      : "Nothing matched among the 2,700+ apps and the built-in tools. Try another name or say what it should do in other words.",
   })
 })
 
@@ -653,11 +653,11 @@ export default {
   tick: refreshStatus,
   tools: () => [
     tool("connections", "list_connections", "Lists the workspace's connections (an app can have several, each with its name) and whether each works or needs reconnecting. Use it before doing work in an app."),
-    tool("connections", "find_apps", "Finds apps among viaSocket's 2,300+ and its built-in tools (Run AI Model, Extract Website Data, Summarize Text and more) by name or by what they should do. Says for each whether it is connected here, whether it needs a sign-in, and what it can do. Use it before saying an app is missing, and to name apps a plan needs.", { query: { type: "string", description: "An app's name (\"Shopify\") or what it should do (\"send an SMS\")" } }, ["query"]),
+    tool("connections", "find_apps", "Finds apps among viaSocket's 2,700+ and its built-in tools (Run AI Model, Extract Website Data, Summarize Text and more) by name or by what they should do. Says for each whether it is connected here, whether it needs a sign-in, and what it can do. Use it before saying an app is missing, and to name apps a plan needs.", { query: { type: "string", description: "An app's name (\"Shopify\") or what it should do (\"send an SMS\")" } }, ["query"]),
   ],
   prompt: async () => {
     const all = rows()
-    const screen = "The screen /connections is where the workspace's apps are connected, renamed and removed. To find any of the 2,300+ apps or viaSocket's built-in tools, and whether one is connected, use find_apps."
+    const screen = "The screen /connections is where the workspace's apps are connected, renamed and removed. To find any of the 2,700+ apps or viaSocket's built-in tools, and whether one is connected, use find_apps."
     if (!all.length) return `Connected apps: none yet. When a task needs an app, ask the user to connect it. ${screen}`
     const ok = all.filter(r => r.status === "ok" && accessOf(r) === null).map(title)
     const limited = all.filter(r => r.status === "ok" && accessOf(r) !== null).map(title)

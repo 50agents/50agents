@@ -44,7 +44,7 @@ jobs:
             type=sha,format=short
           labels: |
             org.opencontainers.image.title=50agents
-            org.opencontainers.image.description=Open-source AI crew for your business, working in 2,300+ apps. Needs a viaSocket account.
+            org.opencontainers.image.description=Open-source AI crew for your business, working in 2,700+ apps. Needs a viaSocket account.
             org.opencontainers.image.url=https://50agents.com
             org.opencontainers.image.licenses=Apache-2.0
       - uses: docker/build-push-action@v6

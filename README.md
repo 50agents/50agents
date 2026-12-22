@@ -23,7 +23,7 @@ and anything that sends, spends or changes access waits for **one tap from you**
 
 ---
 
-Most AI agents can talk. **50agents' crew can act**: read your CRM, send the email, update the sheet, chase the invoice, fill the portal. It works in **2,300+ apps** from day one.
+Most AI agents can talk. **50agents' crew can act**: read your CRM, send the email, update the sheet, chase the invoice, fill the portal. It works in **2,700+ apps** from day one.
 
 ```text
 You:      "When a new lead comes into HubSpot, look them up and draft a reply in Gmail."
@@ -38,7 +38,7 @@ Captain:  Here's the plan: an AI agent that watches HubSpot, researches the comp
 | Open source, runs on your server (this repo, Apache-2.0) | Runs on viaSocket, under your own account |
 |---|---|
 | The whole app: Captain's chat, screens, Needs you, autonomy rules, Care, Activity, Usage, App builder | The AI models Captain and your agents talk to (with tool calling, web search, a browser) |
-| Sign-in, teams and roles, workspaces | The 2,300+ app integrations and your connected accounts (OAuth tokens live there) |
+| Sign-in, teams and roles, workspaces | The 2,700+ app integrations and your connected accounts (OAuth tokens live there) |
 | Your data: SQLite files in one folder on your server | Running automations and app actions, and the agents' memory |
 | Every approval decision and limit: nothing sends, spends or grants access without your rule or your tap | |
 
@@ -140,7 +140,7 @@ flowchart LR
     Captain -- "a plan to approve" --> You
     Captain -- builds --> Crew["AI agents · automations<br/>browser agents · apps"]
     Crew -- "acts through" --> VS["viaSocket<br/>AI · tools · memory"]
-    VS --> Apps[("2,300+ apps<br/>Gmail, Slack, HubSpot,<br/>Sheets, Stripe, ...")]
+    VS --> Apps[("2,700+ apps<br/>Gmail, Slack, HubSpot,<br/>Sheets, Stripe, ...")]
     Crew -. "sends, spends, access" .-> Needs{{"Needs you<br/>one tap"}}
     Needs -. approved .-> Crew
     Care["Care crew"] -. "watches and fixes" .-> Crew
