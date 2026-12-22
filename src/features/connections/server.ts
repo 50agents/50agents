@@ -6,10 +6,11 @@ import { Hono } from "hono"
 import { db } from "@/server/db"
 import { tool } from "@/server/tools"
 import { viasocket, workspace } from "@/server/viasocket"
+import { READY } from "@/server/env"
 import { allow, authDb, person, ws } from "@/server/workspace"
 import type { Feature } from "@/server/feature"
 import { track } from "@/features/analytics/server/track"
-import type { CatalogService, Flow } from "viasocket-apps"
+import { ViaSocket, type CatalogService, type Flow } from "viasocket-apps"
 
 /** The catalog answers `slug` on the service (seen 11 Nov 2026), though the package type leaves it out. */
 const service = async (serviceId: string) => (await viasocket().catalog.versions(serviceId))?.service as (CatalogService & { slug: string }) | undefined
@@ -400,7 +401,19 @@ const usedMap = async () => {
 const view = (r: Row, used?: Map<number, UsedBy[]>) => ({ id: r.id, slug: r.slug, serviceId: r.service_id, app: r.app, name: title(r), label: r.label, account: r.account, iconUrl: r.icon_url, status: r.status, authType: r.auth_type, updatedAt: r.updated_at, connectedAt: r.connected_at, access: accessOf(r),
   connectedBy: nameOfPerson(r.connected_by), usedBy: used?.get(r.id) ?? [] })
 
+/** viaSocket's public catalog (which apps exist, their icons): no token, the same for everyone, so it works before any keys are set.
+ *  The SDK's client still asks for keys it never sends on these calls, so a copy without keys gets stand-ins. */
+let catalogOnly: ViaSocket | undefined
+export const catalog = () => READY ? viasocket().catalog : (catalogOnly ??= new ViaSocket({ orgId: "catalog-only", projectId: "catalog-only", secret: "catalog-only" })).catalog
+/** What a screen sees instead of a bare 500 when a call needs this copy's viaSocket keys. */
+export const NO_KEYS = "This copy has no viaSocket keys yet, so apps can't be connected. Add VIASOCKET_ORG_ID, VIASOCKET_PROJECT_ID and VIASOCKET_EMBED_SECRET to .env and restart."
+
 const api = new Hono()
+// Without keys only the reads that need none go through: the list (the last known rows), /search and /popular. The rest says why.
+const KEYLESS = new Set(["", "/", "/search", "/popular"])
+/** Whether a call to this feature's api can run on a copy without viaSocket keys. Pure, tested. */
+export const keyless = (method: string, path: string) => method === "GET" && KEYLESS.has(path.replace(/^.*\/api\/connections/, ""))
+api.use("*", async (c, next) => READY || keyless(c.req.method, c.req.path) ? next() : c.json({ error: NO_KEYS }, 503))
 
 api.get("/", async c => {
   try { await refreshStatus() } catch { /* last known status */ }
@@ -425,12 +438,36 @@ api.post("/catch", async c => {
   return c.json({ rows: rows().filter(r => r.service_id === serviceId).map(r => view(r, used)) })
 })
 
-/** The catalog type-ahead: 2,300+ apps. Public data. */
+/** The catalog type-ahead: 2,700+ apps. Public data. */
 api.get("/search", async c => {
   const q = (c.req.query("q") || "").trim()
   if (!q) return c.json([])
-  const apps = await viasocket().catalog.search(q)
-  return c.json(apps.map(a => ({ serviceId: a.serviceId, name: a.name, iconUrl: a.iconUrl })))
+  try {
+    const apps = await catalog().search(q)
+    return c.json(apps.map(a => ({ serviceId: a.serviceId, name: a.name, iconUrl: a.iconUrl })))
+  } catch {
+    return c.json({ error: "The app catalog did not answer. Try again in a moment." }, 502)
+  }
+})
+
+/** The apps the first-run Connections screen offers, in order. The screen holds the words; this finds each in the catalog. */
+export const POPULAR = ["Gmail", "Google Sheets", "Slack", "Google Calendar", "HubSpot", "Notion", "Google Drive", "Stripe", "Shopify", "Airtable", "Mailchimp", "Microsoft Outlook"]
+/** The catalog entry for a name: the exact name if the search has it, else its best match. Pure, tested. */
+export const bestMatch = <T extends { name: string }>(name: string, found: T[]) => found.find(a => a.name.toLowerCase() === name.toLowerCase()) ?? found[0]
+let popular: { at: number; apps: { name: string; serviceId: string; iconUrl: string }[] } | undefined
+/** The popular apps with their catalog ids and icons, read once a day (public data, the same for every workspace). */
+api.get("/popular", async c => {
+  if (!popular || Date.now() - popular.at > 86_400_000) {
+    const cat = catalog()
+    const apps = await Promise.all(POPULAR.map(async name => {
+      const a = bestMatch(name, await cat.search(name).catch(() => []))
+      return a ? { name, serviceId: a.serviceId, iconUrl: a.iconUrl } : null
+    }))
+    const found = apps.filter(a => a !== null)
+    if (!found.length) return c.json({ error: "The app catalog did not answer." }, 503)
+    popular = { at: Date.now(), apps: found }
+  }
+  return c.json(popular.apps)
 })
 
 /** What the Connect popup needs, fetched before the click: the embed token, the app's service id, and the auth_id when signing in again to an existing connection. */
@@ -596,7 +633,7 @@ async function builtIns(): Promise<CatalogEntry[]> {
   return list
 }
 
-/** The best matches from the catalog of 2,300+ apps plus matching built-in tools, each with whether it is connected here. */
+/** The best matches from the catalog of 2,700+ apps plus matching built-in tools, each with whether it is connected here. */
 export async function findApps(query: string): Promise<FoundApp[]> {
   const cat = viasocket().catalog
   const [found, built] = await Promise.all([cat.search(query).catch(() => []), builtIns().catch(() => [])])
@@ -624,7 +661,7 @@ hooks.post("/find_apps", async c => {
     ok: true, query: q, apps,
     next: apps.length
       ? "An app marked connected works now. For one that is not connected and needs a sign-in, show the connect widget with its name, and say why it is needed. A tool that needs no sign-in can be used without connecting."
-      : "Nothing matched among the 2,300+ apps and the built-in tools. Try another name or say what it should do in other words.",
+      : "Nothing matched among the 2,700+ apps and the built-in tools. Try another name or say what it should do in other words.",
   })
 })
 
@@ -653,11 +690,11 @@ export default {
   tick: refreshStatus,
   tools: () => [
     tool("connections", "list_connections", "Lists the workspace's connections (an app can have several, each with its name) and whether each works or needs reconnecting. Use it before doing work in an app."),
-    tool("connections", "find_apps", "Finds apps among viaSocket's 2,300+ and its built-in tools (Run AI Model, Extract Website Data, Summarize Text and more) by name or by what they should do. Says for each whether it is connected here, whether it needs a sign-in, and what it can do. Use it before saying an app is missing, and to name apps a plan needs.", { query: { type: "string", description: "An app's name (\"Shopify\") or what it should do (\"send an SMS\")" } }, ["query"]),
+    tool("connections", "find_apps", "Finds apps among viaSocket's 2,700+ and its built-in tools (Run AI Model, Extract Website Data, Summarize Text and more) by name or by what they should do. Says for each whether it is connected here, whether it needs a sign-in, and what it can do. Use it before saying an app is missing, and to name apps a plan needs.", { query: { type: "string", description: "An app's name (\"Shopify\") or what it should do (\"send an SMS\")" } }, ["query"]),
   ],
   prompt: async () => {
     const all = rows()
-    const screen = "The screen /connections is where the workspace's apps are connected, renamed and removed. To find any of the 2,300+ apps or viaSocket's built-in tools, and whether one is connected, use find_apps."
+    const screen = "The screen /connections is where the workspace's apps are connected, renamed and removed. To find any of the 2,700+ apps or viaSocket's built-in tools, and whether one is connected, use find_apps."
     if (!all.length) return `Connected apps: none yet. When a task needs an app, ask the user to connect it. ${screen}`
     const ok = all.filter(r => r.status === "ok" && accessOf(r) === null).map(title)
     const limited = all.filter(r => r.status === "ok" && accessOf(r) !== null).map(title)
