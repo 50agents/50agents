@@ -15,7 +15,9 @@ and anything that sends, spends or changes access waits for **one tap from you**
 
 [**Website**](https://50agents.com) · [**Quick start**](#-run-it-in-5-minutes) · [**Features**](#-whats-inside) · [**Playbooks**](#-ready-made-playbooks) · [**Contribute**](#-contribute) · [**Discussions**](https://github.com/50agents/50agents/discussions)
 
-<img src="docs/media/demo.gif" alt="Captain builds a sales follow-up agent from one message" width="860" />
+<img src="docs/media/home.png" alt="50agents Home: ask Captain for anything" width="860" />
+
+<!-- Demo GIF (docs/media/demo.gif, see docs/media/README.md) replaces the image above once recorded. -->
 
 </div>
 
@@ -46,12 +48,12 @@ So "self-host" means you host the app and its data; the AI and app connections a
 
 <table>
 <tr>
-<td width="50%"><img src="docs/media/home.png" alt="Home: Captain, Needs you and your crew" /></td>
-<td width="50%"><img src="docs/media/captain-plan.png" alt="Captain proposes a plan to approve" /></td>
+<td width="50%"><img src="docs/media/home.png" alt="Home: tell Captain what you need, or start from one thing" /></td>
+<td width="50%"><img src="docs/media/playbooks.png" alt="Playbooks: ready-made agents, automations and apps" /></td>
 </tr>
 <tr>
-<td><img src="docs/media/needs-you.png" alt="Needs you: one tap to approve a send" /></td>
-<td><img src="docs/media/agents.png" alt="Your agents and what they did" /></td>
+<td><img src="docs/media/autonomy.png" alt="Autonomy: what each agent may do without asking you" /></td>
+<td><img src="docs/media/usage.png" alt="Usage: what the work costs, with limits per agent" /></td>
 </tr>
 </table>
 
