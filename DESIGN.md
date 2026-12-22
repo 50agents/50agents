@@ -44,7 +44,7 @@ Use these, never a look-alike of your own. A screen that needs something they la
 
 ## Words
 
-Plain and short. Name a button by what it does ("Connect Gmail", "Approve"). No "workflow, trigger, token, embed, LLM, prompt". viaSocket lowercase; no em dashes; 2,300+; "browser agent" or "AI agent".
+Plain and short. Name a button by what it does ("Connect Gmail", "Approve"). No "workflow, trigger, token, embed, LLM, prompt". viaSocket lowercase; no em dashes; 2,700+; "browser agent" or "AI agent".
 
 ## The widget kit (`src/widgets/`)
 

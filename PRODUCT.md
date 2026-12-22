@@ -6,7 +6,7 @@ This is the short version a builder needs. The bar: a business can build somethi
 
 ## The idea
 
-A business says what it needs in a chat and gets agents that do the work in its real apps (2,300+ through viaSocket). It can talk to them, watch them and teach them. Phone first, then desktop.
+A business says what it needs in a chat and gets agents that do the work in its real apps (2,700+ through viaSocket). It can talk to them, watch them and teach them. Phone first, then desktop.
 
 ## What the user meets
 
@@ -50,7 +50,7 @@ Ours, small and serviceable. The AI builds an app from **playbooks** (worked rec
 
 ## Who does what (D176: keep it light)
 
-- **viaSocket:** the AI (with web search and a browser), every action in 2,300+ apps, connections, automations, memory.
+- **viaSocket:** the AI (with web search and a browser), every action in 2,700+ apps, connections, automations, memory.
 - **Ours, because each is small:** Needs you, Activity, app records and the app builder, the timer that wakes agents (every 5 minutes, built into the server or called at `/tasks/tick` by a host's scheduler; each feature runs what is due).
 - **Not built:** an email address per agent, Undo in outside apps (Undo only for our own records and versions; a write Captain makes in an outside app is logged, not undoable), notifications. Built since this was first written: sign-in, people and roles, onboarding, usage and spending caps.
 

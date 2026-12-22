@@ -21,7 +21,7 @@ and anything that sends, spends or changes access waits for **one tap from you**
 
 ---
 
-Most AI agents can talk. **50agents' crew can act**: read your CRM, send the email, update the sheet, chase the invoice, fill the portal. It works in **2,300+ apps** from day one.
+Most AI agents can talk. **50agents' crew can act**: read your CRM, send the email, update the sheet, chase the invoice, fill the portal. It works in **2,700+ apps** from day one.
 
 ```text
 You:      "When a new lead comes into HubSpot, look them up and draft a reply in Gmail."
@@ -112,7 +112,7 @@ flowchart LR
     Captain -- "a plan to approve" --> You
     Captain -- builds --> Crew["AI agents · automations<br/>browser agents · apps"]
     Crew -- "acts through" --> VS["viaSocket<br/>AI · tools · memory"]
-    VS --> Apps[("2,300+ apps<br/>Gmail, Slack, HubSpot,<br/>Sheets, Stripe, ...")]
+    VS --> Apps[("2,700+ apps<br/>Gmail, Slack, HubSpot,<br/>Sheets, Stripe, ...")]
     Crew -. "sends, spends, access" .-> Needs{{"Needs you<br/>one tap"}}
     Needs -. approved .-> Crew
     Care["Care crew"] -. "watches and fixes" .-> Crew
