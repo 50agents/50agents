@@ -24,9 +24,12 @@ type Conn = { id: number; slug: string; serviceId: string; app: string; name: st
 type Detail = Conn & { can: { name: string; description: string; kind: "action" | "event" }[] }
 type Found = { serviceId: string; name: string; iconUrl: string }
 
+/** An app's icon; a grey plug when it has none or its picture does not load (some catalog links are dead). */
 const Icon = ({ src, size = 8 }: { src: string; size?: 8 | 10 }) => {
   const box = size === 10 ? "size-10" : "size-8"
-  return src ? <img src={src} alt="" className={`${box} shrink-0 rounded-md object-contain`} /> : <div className={`${box} grid shrink-0 place-items-center rounded-md bg-muted`}><Plug className="size-4" /></div>
+  const [broken, setBroken] = useState(false)
+  useEffect(() => setBroken(false), [src])
+  return src && !broken ? <img src={src} alt="" onError={() => setBroken(true)} className={`${box} shrink-0 rounded-md object-contain`} /> : <div className={`${box} grid shrink-0 place-items-center rounded-md bg-muted`}><Plug className="size-4" /></div>
 }
 const STATUS = { ok: "Working", expired: "Sign-in expired" }
 /** Green: working. Red: the sign-in expired and needs a reconnect (a dot, not a tag). */
@@ -76,7 +79,7 @@ function WhoUses({ c, agents }: { c: Detail; agents: AgentCard[] }) {
 }
 
 /** A button that opens viaSocket's sign-in popup. What the popup needs is fetched when the button shows, so the click opens it straight away. */
-function ConnectButton({ app, label, variant, size = "sm", className, icon, onDone }: { app: AppRef; label: string; variant?: "outline" | "default"; size?: "sm" | "default"; className?: string; icon?: React.ReactNode; onDone?: () => void }) {
+function ConnectButton({ app, label, ariaLabel, variant, size = "sm", className, icon, onDone }: { app: AppRef; label: string; ariaLabel?: string; variant?: "outline" | "default"; size?: "sm" | "default"; className?: string; icon?: React.ReactNode; onDone?: () => void }) {
   const [busy, setBusy] = useState(false)
   const stop = useRef<AbortController | null>(null)
   useEffect(() => { prepareConnect(app).catch(() => {}) }, [JSON.stringify(app)])
@@ -88,7 +91,7 @@ function ConnectButton({ app, label, variant, size = "sm", className, icon, onDo
     </Button>
   )
   return (
-    <Button size={size} variant={variant} className={className} onClick={async () => {
+    <Button size={size} variant={variant} className={className} aria-label={ariaLabel} onClick={async () => {
       stop.current = new AbortController()
       setBusy(true)
       const r = await connectApp(app, { signal: stop.current.signal })
@@ -105,7 +108,7 @@ function useDebounced(v: string, ms = 250) {
   return d
 }
 
-/** Connect an app: search 2,300+ apps, connect one, or add another connection to an app you have. */
+/** Connect an app: search 2,700+ apps, connect one, or add another connection to an app you have. */
 function ConnectDialog({ open, onOpenChange, have }: { open: boolean; onOpenChange: (o: boolean) => void; have: Set<string> }) {
   const [q, setQ] = useState("")
   const dq = useDebounced(q.trim())
@@ -115,7 +118,7 @@ function ConnectDialog({ open, onOpenChange, have }: { open: boolean; onOpenChan
       <DialogContent className="top-[10%] translate-y-0 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Connect an app</DialogTitle>
-          <DialogDescription>Search 2,300+ apps. You sign in once; your agents use it from then on.</DialogDescription>
+          <DialogDescription>Search 2,700+ apps. You sign in once; your agents use it from then on.</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -251,6 +254,86 @@ function ConnectionDetail({ id, onClose, agents }: { id: number; onClose: () => 
   )
 }
 
+/** The apps the first-run screen offers (the server's POPULAR, same order) and what the crew can do in each. */
+const POPULAR: { name: string; does: string }[] = [
+  { name: "Gmail", does: "Draft replies, sort and find mail" },
+  { name: "Google Sheets", does: "Keep lists and reports up to date" },
+  { name: "Slack", does: "Post updates, answer in channels" },
+  { name: "Google Calendar", does: "Find times and book meetings" },
+  { name: "HubSpot", does: "Track leads, follow up deals" },
+  { name: "Notion", does: "Write notes, update pages" },
+  { name: "Google Drive", does: "Find, file and share documents" },
+  { name: "Stripe", does: "Watch payments, chase invoices" },
+  { name: "Shopify", does: "New orders, stock and customers" },
+  { name: "Airtable", does: "Keep records your agents use" },
+  { name: "Mailchimp", does: "Grow lists, send campaigns" },
+  { name: "Microsoft Outlook", does: "Mail and calendar, drafted for you" },
+]
+type Popular = { name: string; serviceId: string; iconUrl: string }
+
+/** One app to connect, as a bordered card: icon, name, a line under it, Connect. */
+function AppTile({ name, line, iconUrl, serviceId, loading, onPick }: { name: string; line?: string; iconUrl?: string; serviceId?: string; loading?: boolean; onPick?: () => void }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border p-4">
+      {loading ? <Skeleton className="size-10 rounded-md" />
+        : iconUrl ? <Icon src={iconUrl} size={10} />
+        : <div className="grid size-10 shrink-0 place-items-center rounded-md bg-muted text-sm font-medium" aria-hidden>{name[0]}</div>}
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm font-medium">{name}</div>
+        {line && <div className="line-clamp-2 text-xs text-muted-foreground">{line}</div>}
+      </div>
+      {serviceId ? <ConnectButton app={{ serviceId }} label="Connect" ariaLabel={`Connect ${name}`} variant="outline" />
+        : <Button size="sm" variant="outline" disabled={loading} aria-label={`Connect ${name}`} onClick={onPick}>Connect</Button>}
+    </div>
+  )
+}
+
+/** First run, nothing connected yet. Search is the one main action ("search is the first thing any user can do"): results show
+ *  right here, each with Connect, no dialog. Before anything is typed, the apps most businesses use. */
+function FirstConnect() {
+  const wide = useWide()
+  const [q, setQ] = useState("")
+  const dq = useDebounced(q.trim())
+  const popular = useApi<Popular[]>("connections/popular")
+  const found = useApi<Found[]>(`connections/search?q=${encodeURIComponent(dq)}`, { enabled: !!dq })
+  const byName = new Map((popular.data ?? []).map(a => [a.name, a]))
+  const grid = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input autoFocus={wide} value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Escape") setQ("") }}
+          placeholder="Search 2,700+ apps to connect" className="h-11 pl-10 text-base md:text-base" aria-label="Search 2,700+ apps to connect" />
+      </div>
+
+      {dq ? (
+        <section className="flex flex-col gap-3" aria-live="polite">
+          {found.isLoading ? <div className={grid}><Skeleton className="h-[74px] rounded-xl" /><Skeleton className="h-[74px] rounded-xl" /><Skeleton className="h-[74px] rounded-xl" /></div>
+            : found.error ? <p className="text-sm text-destructive">{found.error.message}</p>
+            : !found.data?.length ? <p className="text-sm text-muted-foreground">No app matches "{dq}". Try another name, or <button type="button" onClick={() => go("/chief/new")} className="text-foreground underline underline-offset-4">ask {CHIEF}</button>.</p>
+            : <div className={grid}>{found.data.slice(0, 12).map(a => <AppTile key={a.serviceId} name={a.name} iconUrl={a.iconUrl} serviceId={a.serviceId} />)}</div>}
+        </section>
+      ) : (
+        <section className="flex flex-col gap-3">
+          <div>
+            <h2 className="text-sm font-medium">Popular apps</h2>
+            <p className="text-sm text-muted-foreground">Connect once. Reading runs on its own; sending, spending and access ask you first.</p>
+          </div>
+          <div className={grid}>
+            {POPULAR.map(p => {
+              const a = byName.get(p.name)
+              return <AppTile key={p.name} name={p.name} line={p.does} iconUrl={a?.iconUrl} serviceId={a?.serviceId} loading={popular.isLoading} onPick={() => setQ(p.name)} />
+            })}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Not sure which apps you need? <button type="button" onClick={() => go("/chief/new")} className="text-foreground underline underline-offset-4">Ask {CHIEF}</button>
+          </p>
+        </section>
+      )}
+    </div>
+  )
+}
+
 function Connections() {
   const list = useApi<Conn[]>("connections")
   const agents = useAgents()
@@ -269,17 +352,19 @@ function Connections() {
       <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Search your connections" className="pl-9" aria-label="Search your connections" />
     </div>
   )
+  // nothing connected yet: the page's own search is the one main action, so the header has no button
+  const empty = !list.isLoading && !list.error && !all.length
   const cols = panel ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"
 
   return (
     <Page title="Connections" description="Your workspace's apps. Each agent uses only what its job needs."
-      actions={<>{wide && search}<Button onClick={() => setAdding(true)}><Plus />Connect an app</Button></>}>
+      actions={empty ? undefined : <>{wide && search}<Button onClick={() => setAdding(true)}><Plus />Connect an app</Button></>}>
       {!wide && search && <div className="mb-6">{search}</div>}
 
       <div className={panel ? "grid grid-cols-[minmax(0,1fr)_400px] items-start gap-6" : ""}>
         {list.isLoading ? <div className={`grid gap-3 ${cols}`}><Skeleton className="h-32 rounded-xl" /><Skeleton className="h-32 rounded-xl" /></div>
           : list.error ? <p className="text-sm text-destructive">{list.error.message}</p>
-          : !all.length ? <p className="rounded-xl border p-4 text-sm text-muted-foreground">No apps yet. Connect one, or {CHIEF} asks when a task needs one.</p>
+          : !all.length ? <FirstConnect />
           : !shown.length ? <p className="text-sm text-muted-foreground">No connection matches "{q.trim()}".</p>
           : (
             <div className={`grid gap-3 ${cols}`}>

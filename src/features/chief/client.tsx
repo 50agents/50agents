@@ -409,7 +409,7 @@ function Chief({ params }: { params: Record<string, string> }) {
       const { app, fromCard = false } = payload as { app: string; fromCard?: boolean }
       if (!connectMod?.connectApp) return void toast(`Connecting apps is not in this copy of ${CHIEF} yet.`)
       const serviceId = await findApp(app)
-      if (!serviceId) return void toast.error(`${app} was not found among the 2,300+ apps. Try Connections.`)
+      if (!serviceId) return void toast.error(`${app} was not found among the 2,700+ apps. Try Connections.`)
       // each account is announced once (P93): the accounts already working before this sign-in, so a second Gmail is news too
       const had = new Set((await api<Conn[]>("connections").catch(() => [] as Conn[])).filter(c => c.serviceId === serviceId && c.status === "ok").map(c => c.id))
       const out = await connectMod.connectApp({ serviceId })

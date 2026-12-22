@@ -383,3 +383,20 @@ test("apps-1k: grantRefusal says who may give it, names the connection grantAcce
   const nobody = as(MEMBER, () => conn.grantRefusal("refuseapp", "agent-ffffff01", names)) as ReturnType<typeof conn.grantRefusal>
   assert.equal(nobody?.askFor, null); assert.equal(nobody?.say, "Only an Owner or an Admin can give Collector access to Refuse.")
 })
+
+test("popular apps: the exact name wins over the search's first hit, else the first hit, else nothing", () => {
+  const found = [{ name: "Gmail Tools", serviceId: "a" }, { name: "Gmail", serviceId: "b" }]
+  assert.equal(conn.bestMatch("gmail", found)?.serviceId, "b")
+  assert.equal(conn.bestMatch("Notion", [{ name: "Notion Calendar", serviceId: "c" }])?.serviceId, "c")
+  assert.equal(conn.bestMatch("Slack", []), undefined)
+  assert.equal(conn.POPULAR.length, 12)
+})
+
+test("without viaSocket keys: only the list, search and popular apps run; connecting and the rest say why", () => {
+  for (const p of ["/api/connections", "/api/connections/", "/api/connections/search", "/api/connections/popular", "/search"]) assert.equal(conn.keyless("GET", p), true, p)
+  assert.equal(conn.keyless("GET", "/api/connections/start"), false)
+  assert.equal(conn.keyless("GET", "/api/connections/12"), false)
+  assert.equal(conn.keyless("POST", "/api/connections/connected"), false)
+  assert.equal(conn.keyless("POST", "/api/connections/search"), false)
+  assert.match(conn.NO_KEYS, /\.env/)
+})

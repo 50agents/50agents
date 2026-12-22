@@ -1,6 +1,6 @@
 # Contributing to 50agents
 
-Thanks for helping. 50agents is an AI crew for a business, built on [viaSocket](https://viasocket.com/?utm_source=50agents&utm_medium=oss) (2,300+ apps). Small, focused pull requests are the easiest to review and merge.
+Thanks for helping. 50agents is an AI crew for a business, built on [viaSocket](https://viasocket.com/?utm_source=50agents&utm_medium=oss) (2,700+ apps). Small, focused pull requests are the easiest to review and merge.
 
 ## Before you start
 
@@ -55,7 +55,7 @@ Templates are ready-made agents and apps in `src/features/templates/`. A good te
 ## Writing on screen
 
 - viaSocket is written with a lowercase v.
-- The integration count is 2,300+.
+- The integration count is 2,700+.
 - Say "AI agent" or "browser agent". The main AI is Captain on screen (`chief` in code).
 - Plain, short words: no "workflow", "trigger", "token", "embed" or "LLM" on screen. No em dashes.
 

@@ -338,9 +338,9 @@ function AppCard({ named, onDone }: { named: string[]; onDone: (c: Conn[]) => vo
   const grid = (list: Hit[]) => <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{list.map(tile)}</div>
   return (
     <Card>
-      <label className="flex items-center gap-2 rounded-xl border px-3 py-2 text-muted-foreground"><Search className="size-4" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search 2,300+ apps" className="min-w-0 flex-1 bg-transparent text-foreground outline-none" /></label>
+      <label className="flex items-center gap-2 rounded-xl border px-3 py-2 text-muted-foreground"><Search className="size-4" /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search 2,700+ apps" className="min-w-0 flex-1 bg-transparent text-foreground outline-none" /></label>
       {hits ? <>
-        <p className="text-xs text-muted-foreground">{hits.length ? "From 2,300+ apps" : "No app by that name"}</p>{grid(hits)}
+        <p className="text-xs text-muted-foreground">{hits.length ? "From 2,700+ apps" : "No app by that name"}</p>{grid(hits)}
       </> : <>
         {order.named.length > 0 && <><p className="text-xs text-muted-foreground">Apps you mentioned</p>{grid(order.named)}</>}
         <p className="text-xs text-muted-foreground">Popular picks</p>
