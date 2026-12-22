@@ -58,6 +58,8 @@ export const OWNER_PASSWORD = e.OWNER_PASSWORD || ""
  */
 export const TIMER = e.TIMER === "on" || (e.TIMER !== "off" && !ON_EMBARKO && SIGN_IN)
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1"])
+/** A run only this computer can reach: not hosted, listening on loopback. */
+export const LOCAL_RUN = !ON_EMBARKO && LOOPBACK.has(HOST)
 if (!SIGN_IN && !LOOPBACK.has(HOST)) {
   // no sign-in means everyone who reaches it is an Owner: never on an address other computers can reach
   console.error(`[env] HOST=${HOST} with AUTH_MODE=off would let anyone who reaches this server in as an Owner. Set AUTH_MODE=password (or 36blocks), or HOST=127.0.0.1.`)

@@ -165,3 +165,18 @@ test("fileUrlUntil gives the same link for the same end and holds to that end", 
   assert.equal(await later(2 * 3600_000, async () => (await serveFile.request(`/${k.id}${u.search}`)).status), 404)
   deleteFile(k.id)
 })
+
+test("a server with no viaSocket secret makes no file links and serves none (no stand-in key off this computer)", async () => {
+  const { execFileSync } = await import("node:child_process")
+  const run = (host: string) => execFileSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", `
+    const f = await import("./src/server/files.ts")
+    const { createHmac } = await import("node:crypto")
+    const saved = f.saveFile("a.txt", "text/plain", Buffer.from("x"))
+    let made = "made"; try { f.fileUrl(saved.id) } catch { made = "refused" }
+    const exp = Date.now() + 60000, w = "legacy"
+    const forged = createHmac("sha256", "local").update("50agents:file:" + w + ":" + saved.id + ":" + exp + ":2").digest("base64url").slice(0, 32)
+    const r = await f.serveFile.request("/" + saved.id + "?w=" + w + "&e=" + exp + "&v=2&s=" + forged)
+    console.log(made, r.status)`], { env: { ...process.env, HOST: host, VIASOCKET_EMBED_SECRET: "", APP_NAME: "", AUTH_MODE: "password", OWNER_EMAIL: "", DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), "files-host-")) }, encoding: "utf8" }).trim().split("\n").pop()
+  assert.match(run("0.0.0.0")!, /^refused 404$/)
+  assert.match(run("127.0.0.1")!, /^made /)
+})

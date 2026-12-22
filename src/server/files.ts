@@ -9,7 +9,7 @@ import path from "node:path"
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto"
 import { Hono } from "hono"
 import type { AiAttachment } from "viasocket-apps"
-import { ON_EMBARKO, PUBLIC_URL, VS } from "./env"
+import { LOCAL_RUN, PUBLIC_URL, VS } from "./env"
 import { DATA_DIR, getWorkspace, ws, type Workspace } from "./workspace"
 
 // Each workspace keeps its own files (auth): DATA_DIR/files for the legacy one, DATA_DIR/ws/<id>/files for the rest.
@@ -43,9 +43,10 @@ export function allowed(type: string, name = "") {
 
 // `v` (signed, since 28 Nov): a link made after the no-answer fix. A link without it was made before, when every link lasted
 // an hour; those still sit in viaSocket's threads (P137).
-// The hosted app never signs with a stand-in key: with no viaSocket secret it makes no links and serves none ("local" is for a
-// local run only, whose links viaSocket can't reach anyway).
-const KEY = VS.secret || (ON_EMBARKO ? "" : "local")
+// A server never signs with a stand-in key: with no viaSocket secret it makes no links and serves none. "local" is only for
+// a run on this computer (loopback, not hosted), whose links nobody else can reach; a server on 0.0.0.0 (Docker) or hosted
+// with no secret would otherwise sign with a key anyone can read in this file.
+const KEY = VS.secret || (LOCAL_RUN ? "local" : "")
 const sign = (w: string, id: string, exp: number, v?: string) => { if (!KEY) throw new Error("no key to sign file links"); return createHmac("sha256", KEY).update(`50agents:file:${w}:${id}:${exp}${v ? `:v${v}` : ""}`).digest("base64url").slice(0, 32) }
 const V = "2"
 const sameSig = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
