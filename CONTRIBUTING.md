@@ -5,6 +5,8 @@ Thanks for helping. 50agents is an AI crew for a business, built on [viaSocket](
 ## Before you start
 
 - Look for an open issue, or open one to say what you plan to change. Issues labelled `good first issue` are a good place to begin.
+- Want to take an issue? Comment on it first (for example "I'd like to work on this") and wait until a maintainer assigns it to you. One person per issue, so two people never do the same work. If an assigned issue has no update for two weeks, it may go to someone else.
+- A small fix (a typo, a doc line, a clear bug) can go straight to a pull request without an issue.
 - New ready-made agents and apps (templates) are always welcome: see "Add a template" below.
 
 ## Set up
@@ -21,11 +23,27 @@ A local run needs no sign-in and listens on this computer only. Tests never need
 
 ## Make the change
 
-1. Fork the repo and branch from `main`.
-2. Keep to one feature or one fix per pull request.
-3. Features live in `src/features/<feature>/` and talk to each other only through the contracts in [CLAUDE.md](CLAUDE.md). Never reach into another feature's tables or files.
-4. Changes to shared files (`src/App.tsx`, `src/server/*`, `src/lib/*`, `src/components/ui/*`, `package.json`) need a maintainer's yes in the issue first.
-5. A database change adds a new migration; never edit one that shipped.
+1. Fork the repo, then make a branch of your own for the change. Never work on `main`, in your fork or here:
+
+   ```bash
+   git clone https://github.com/<you>/50agents.git
+   cd 50agents
+   git remote add upstream https://github.com/50agents/50agents.git
+   git checkout -b fix/short-name        # or feature/short-name, docs/short-name
+   ```
+
+2. Commit on that branch and push the branch to your fork:
+
+   ```bash
+   git push -u origin fix/short-name
+   ```
+
+3. Open a pull request from that branch into `50agents/50agents` `main`. Nobody pushes to `main` directly: every change comes in as a branch through a pull request, and a maintainer merges it after the checks pass and a review.
+4. Before you open it, bring your branch up to date: `git fetch upstream && git merge upstream/main`.
+5. Keep to one feature or one fix per pull request (one branch per pull request).
+6. Features live in `src/features/<feature>/` and talk to each other only through the contracts in [CLAUDE.md](CLAUDE.md). Never reach into another feature's tables or files.
+7. Changes to shared files (`src/App.tsx`, `src/server/*`, `src/lib/*`, `src/components/ui/*`, `package.json`) need a maintainer's yes in the issue first.
+8. A database change adds a new migration; never edit one that shipped.
 
 ## The three checks
 
