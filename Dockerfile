@@ -2,7 +2,7 @@
 #   docker compose up -d        (reads .env; see README, "Run it with Docker")
 # Node 24+ is required: storage is node:sqlite.
 
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 # no install scripts: the only one is `prepare` (git hooks), which a container doesn't need
@@ -10,7 +10,7 @@ RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build && npm prune --omit=dev --ignore-scripts
 
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=5300 \
