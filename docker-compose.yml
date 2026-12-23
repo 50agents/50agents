@@ -1,9 +1,11 @@
 # Run 50agents on your own server: copy .env.example to .env, fill in the viaSocket keys, OWNER_EMAIL and
 # OWNER_PASSWORD, then `docker compose up -d` and open http://localhost:5300 (or your PUBLIC_URL).
+# It pulls the ready-made image; `docker compose up -d --build` builds it from this checkout instead.
+# Pin a version with FIFTYAGENTS_TAG=0.1.0 in .env (default: latest).
 services:
   50agents:
+    image: ghcr.io/50agents/50agents:${FIFTYAGENTS_TAG:-latest}
     build: .
-    image: 50agents:local
     restart: unless-stopped
     ports:
       - "${PORT:-5300}:5300"

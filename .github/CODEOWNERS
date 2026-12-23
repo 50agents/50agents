@@ -1,0 +1,14 @@
+# Who reviews what. GitHub requests a review from these owners on every pull request that touches the matching paths.
+# The last matching line wins.
+
+*                       @yashrajs-arch
+
+# Shared parts (see CLAUDE.md, "Shared parts"): a maintainer signs off on every change here.
+/src/server/            @yashrajs-arch
+/src/lib/               @yashrajs-arch
+/src/components/ui/     @yashrajs-arch
+/package.json           @yashrajs-arch
+/package-lock.json      @yashrajs-arch
+/Dockerfile             @yashrajs-arch
+/docker-compose.yml     @yashrajs-arch
+/.github/               @yashrajs-arch

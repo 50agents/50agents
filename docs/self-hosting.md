@@ -46,7 +46,7 @@ docker compose up -d
 docker compose logs -f          # "50agents on :5300", and which features loaded
 ```
 
-The data lives in the `50agents-data` volume (`/data` in the container). The image runs as a non-root user and has a health check on `/api/health`.
+This pulls the ready-made image `ghcr.io/50agents/50agents` (amd64 and arm64); add `--build` to build it from your checkout. The data lives in the `50agents-data` volume (`/data` in the container). The image runs as a non-root user and has a health check on `/api/health`.
 
 ### Node
 
@@ -82,7 +82,7 @@ Every variable is in `.env.example` with a line on each. The ones a server usual
 ## 6. Backups and upgrades
 
 - **Back up** the data folder (the Docker volume, or `DATA_DIR`): `auth.db` (people and workspaces) and `ws/` (each workspace's database and files). Stop the server first, or copy with `sqlite3 <file> ".backup <copy>"`, so a copy is never taken mid-write. Keep `.env` safe too: the same `VIASOCKET_EMBED_SECRET` is needed to reach the connections you made.
-- **Upgrade:** `git pull`, then `docker compose up -d --build` (or `npm ci && npm run build` and restart). Database changes run by themselves at start; they only ever add.
+- **Upgrade:** `docker compose pull && docker compose up -d` for the ready-made image (pin a version with `FIFTYAGENTS_TAG`). From source: `git pull`, then `docker compose up -d --build` (or `npm ci && npm run build` and restart). Database changes run by themselves at start; they only ever add.
 
 ## 7. Check it
 
