@@ -6,10 +6,11 @@ import { Hono } from "hono"
 import { db } from "@/server/db"
 import { tool } from "@/server/tools"
 import { viasocket, workspace } from "@/server/viasocket"
+import { READY } from "@/server/env"
 import { allow, authDb, person, ws } from "@/server/workspace"
 import type { Feature } from "@/server/feature"
 import { track } from "@/features/analytics/server/track"
-import type { CatalogService, Flow } from "viasocket-apps"
+import { ViaSocket, type CatalogService, type Flow } from "viasocket-apps"
 
 /** The catalog answers `slug` on the service (seen 11 Nov 2026), though the package type leaves it out. */
 const service = async (serviceId: string) => (await viasocket().catalog.versions(serviceId))?.service as (CatalogService & { slug: string }) | undefined
@@ -400,7 +401,19 @@ const usedMap = async () => {
 const view = (r: Row, used?: Map<number, UsedBy[]>) => ({ id: r.id, slug: r.slug, serviceId: r.service_id, app: r.app, name: title(r), label: r.label, account: r.account, iconUrl: r.icon_url, status: r.status, authType: r.auth_type, updatedAt: r.updated_at, connectedAt: r.connected_at, access: accessOf(r),
   connectedBy: nameOfPerson(r.connected_by), usedBy: used?.get(r.id) ?? [] })
 
+/** viaSocket's public catalog (which apps exist, their icons): no token, the same for everyone, so it works before any keys are set.
+ *  The SDK's client still asks for keys it never sends on these calls, so a copy without keys gets stand-ins. */
+let catalogOnly: ViaSocket | undefined
+export const catalog = () => READY ? viasocket().catalog : (catalogOnly ??= new ViaSocket({ orgId: "catalog-only", projectId: "catalog-only", secret: "catalog-only" })).catalog
+/** What a screen sees instead of a bare 500 when a call needs this copy's viaSocket keys. */
+export const NO_KEYS = "This copy has no viaSocket keys yet, so apps can't be connected. Add VIASOCKET_ORG_ID, VIASOCKET_PROJECT_ID and VIASOCKET_EMBED_SECRET to .env and restart."
+
 const api = new Hono()
+// Without keys only the reads that need none go through: the list (the last known rows), /search and /popular. The rest says why.
+const KEYLESS = new Set(["", "/", "/search", "/popular"])
+/** Whether a call to this feature's api can run on a copy without viaSocket keys. Pure, tested. */
+export const keyless = (method: string, path: string) => method === "GET" && KEYLESS.has(path.replace(/^.*\/api\/connections/, ""))
+api.use("*", async (c, next) => READY || keyless(c.req.method, c.req.path) ? next() : c.json({ error: NO_KEYS }, 503))
 
 api.get("/", async c => {
   try { await refreshStatus() } catch { /* last known status */ }
@@ -429,8 +442,32 @@ api.post("/catch", async c => {
 api.get("/search", async c => {
   const q = (c.req.query("q") || "").trim()
   if (!q) return c.json([])
-  const apps = await viasocket().catalog.search(q)
-  return c.json(apps.map(a => ({ serviceId: a.serviceId, name: a.name, iconUrl: a.iconUrl })))
+  try {
+    const apps = await catalog().search(q)
+    return c.json(apps.map(a => ({ serviceId: a.serviceId, name: a.name, iconUrl: a.iconUrl })))
+  } catch {
+    return c.json({ error: "The app catalog did not answer. Try again in a moment." }, 502)
+  }
+})
+
+/** The apps the first-run Connections screen offers, in order. The screen holds the words; this finds each in the catalog. */
+export const POPULAR = ["Gmail", "Google Sheets", "Slack", "Google Calendar", "HubSpot", "Notion", "Google Drive", "Stripe", "Shopify", "Airtable", "Mailchimp", "Microsoft Outlook"]
+/** The catalog entry for a name: the exact name if the search has it, else its best match. Pure, tested. */
+export const bestMatch = <T extends { name: string }>(name: string, found: T[]) => found.find(a => a.name.toLowerCase() === name.toLowerCase()) ?? found[0]
+let popular: { at: number; apps: { name: string; serviceId: string; iconUrl: string }[] } | undefined
+/** The popular apps with their catalog ids and icons, read once a day (public data, the same for every workspace). */
+api.get("/popular", async c => {
+  if (!popular || Date.now() - popular.at > 86_400_000) {
+    const cat = catalog()
+    const apps = await Promise.all(POPULAR.map(async name => {
+      const a = bestMatch(name, await cat.search(name).catch(() => []))
+      return a ? { name, serviceId: a.serviceId, iconUrl: a.iconUrl } : null
+    }))
+    const found = apps.filter(a => a !== null)
+    if (!found.length) return c.json({ error: "The app catalog did not answer." }, 503)
+    popular = { at: Date.now(), apps: found }
+  }
+  return c.json(popular.apps)
 })
 
 /** What the Connect popup needs, fetched before the click: the embed token, the app's service id, and the auth_id when signing in again to an existing connection. */
