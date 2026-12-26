@@ -144,5 +144,4 @@ Run on the hosted app after every deploy (`npm run smoke`). A clearly marked tes
 
 - Personal memory: agents never read personal facts (they work for the workspace; agents-builder-3, 24 Nov).
 - From `HARNESS.md`, not built: a background pass merging duplicate facts and pruning old lessons; an agent proposing a change to its instructions as a Needs you item; a "From:" chip under an answer (Captain writes a line now); a chat with memory off.
-- Earlier versions of an item (`GET /history`) are not shown.
 - Text files only on the screen; a PDF or Google Doc goes in as a public link.
