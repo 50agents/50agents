@@ -300,3 +300,6 @@ If 50agents saves you a few hours, a ⭐ helps others find it.
 
 [Apache License 2.0](LICENSE). The names 50agents and viaSocket and their logos are not covered by the license: see [TRADEMARK.md](TRADEMARK.md).
 
+
+When reporting a setup problem, include your deployment method, the version you are running, and the relevant log lines with secrets removed. This helps maintainers reproduce the issue more quickly.
+
